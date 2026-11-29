@@ -513,7 +513,7 @@ window.addEventListener("languagechange",syncSystemLanguage);
 window.addEventListener("pageshow",syncSystemLanguage);
 window.addEventListener("focus",syncSystemLanguage);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncSystemLanguage()});
-const DEFAULT_STAFFS=["Gary","Elvin","Winnie","Aries","Yuna","Walk In"];
+const DEFAULT_STAFFS=["Gary","Marcus","Walk In"];
 const ADMIN_PIN="0088";
 const OWNER_PIN_STORAGE_KEY="piscesPreviewOwnerPins";
 const WALK_IN_PIN_STORAGE_KEY="piscesPreviewWalkInPin";
@@ -523,10 +523,6 @@ const MANAGERS=[
 ];
 const DEFAULT_PINS=[
   ...MANAGERS,
-  {name:"Elvin",pin:"1111",role:"staff",active:true},
-  {name:"Winnie",pin:"2222",role:"staff",active:true},
-  {name:"Aries",pin:"3333",role:"staff",active:true},
-  {name:"Yuna",pin:"4444",role:"staff",active:true}
 ];
 const regularTimes=["11:00 AM","11:30 AM","12:00 PM","12:30 PM","1:00 PM","1:30 PM","2:00 PM","2:30 PM","3:00 PM","3:30 PM","4:00 PM","4:30 PM","5:00 PM","5:30 PM","6:00 PM","6:30 PM","7:00 PM","7:30 PM"];
 const lateTimes=["8:00 PM","8:30 PM","9:00 PM","9:30 PM","10:00 PM","10:30 PM","11:00 PM","11:30 PM","12:00 AM","12:30 AM","1:00 AM","1:30 AM","2:00 AM","2:30 AM","3:00 AM"];
