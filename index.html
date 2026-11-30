@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./pisces-icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./pisces-apple-touch-icon.png">
 <title>Pisces Appointment</title>
-<!-- Pisces Appointment v5.40 · Firebase Realtime Database · No Authentication -->
+<!-- Pisces Appointment v5.41 · Firebase Realtime Database · PIN Sync Fix · No Authentication -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1415,7 +1415,15 @@ document.getElementById("saveGeneralPinBtn").onclick=()=>{
  // Ignore only Walk In's own current PIN; any other account conflict is still blocked and named.
  const conflict=findPinConflict(code,{excludeWalkIn:true});
  if(conflict){error.textContent=`${trn.pinUsed} (${conflict})`;return}
- walkInPin=code;closeOverlay("walkInPinOverlay");renderStylistList();openOverlay("stylistManagerOverlay");toast(trn.pinSaved);
+ const previousWalkInPin=walkInPin;
+ walkInPin=code;
+ persistFirebaseSettings().then(()=>{
+   closeOverlay("walkInPinOverlay");renderStylistList();openOverlay("stylistManagerOverlay");toast(trn.pinSaved);
+ }).catch(()=>{
+   walkInPin=previousWalkInPin;
+   renderStylistList();
+   error.textContent="Could not sync settings. Please check the database connection and try again.";
+ });
 };
 document.getElementById("adminPinBtn").onclick=()=>{
  if(!currentUser||currentUser.role!=="pinadmin")return;
@@ -1444,7 +1452,15 @@ document.getElementById("saveAdminPinsBtn").onclick=()=>{
  MANAGERS.find(x=>x.name==="Marcus").pin=nextMarcus;
  MANAGERS.forEach(manager=>{manager.active=!!manager.pin});
  pins.filter(p=>p.role==="owner").forEach(p=>{const manager=MANAGERS.find(x=>x.name===p.name);if(manager){p.pin=manager.pin;p.active=!!manager.pin}});
- closeOverlay("adminPinOverlay");toast(trn.pinSaved);
+ persistFirebaseSettings().then(()=>{
+   closeOverlay("adminPinOverlay");toast(trn.pinSaved);
+ }).catch(()=>{
+   MANAGERS.find(x=>x.name==="Gary").pin=currentGary;
+   MANAGERS.find(x=>x.name==="Marcus").pin=currentMarcus;
+   MANAGERS.forEach(manager=>{manager.active=!!manager.pin});
+   pins.filter(p=>p.role==="owner").forEach(p=>{const manager=MANAGERS.find(x=>x.name===p.name);if(manager){p.pin=manager.pin;p.active=!!manager.pin}});
+   error.textContent="Could not sync settings. Please check the database connection and try again.";
+ });
 };
 document.getElementById("stylistPinInput").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4);document.getElementById("stylistEditError").textContent=""});
 document.getElementById("stylistNameInput").addEventListener("input",()=>{document.getElementById("stylistEditError").textContent=""});
