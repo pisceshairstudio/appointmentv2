@@ -8,15 +8,19 @@
 <link rel="icon" type="image/png" sizes="32x32" href="./pisces-icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./pisces-icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./pisces-apple-touch-icon.png">
-<title>Pisces Appointment · Firebase Sync v5.15</title>
+<title>Pisces Appointment</title>
+<!-- Pisces Appointment v5.40 · Firebase Realtime Database · No Authentication -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f5f7;--surface:#fff;--surface-2:#f8f9fa;--ink:#252a31;--muted:#7c8490;
+  --bg:#f4f5f7;--surface:#fff;--ink:#252a31;--muted:#7c8490;
   --line:#e7e9ed;--line-strong:#d9dde3;--dark:#343b45;--dark-2:#48515d;
-  --accent:#687382;--blue-soft:#edf2f7;--green:#23845b;--green-soft:#eaf6ef;
-  --red:#b94b4b;--red-soft:#faeeee;--amber:#9b7025;--amber-soft:#fbf5e8;
+  --green:#23845b;--green-soft:#eaf6ef;
+  --red:#b94b4b;--red-soft:#faeeee;
   --shadow:0 8px 24px rgba(30,38,48,.06),0 1px 3px rgba(30,38,48,.04);
-  --radius:15px;--radius-sm:10px;
+  --radius:15px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
@@ -30,15 +34,24 @@ button{cursor:pointer}
 @keyframes daySlideNext{from{opacity:.58;transform:translateX(16px)}to{opacity:1;transform:translateX(0)}}
 @keyframes daySlidePrevious{from{opacity:.58;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
 @keyframes pinDotIn{0%{transform:scale(.65)}70%{transform:scale(1.2)}100%{transform:scale(1.12)}}
+@keyframes screenIn{from{opacity:0;transform:translateY(5px) scale(.998)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes calendarDayIn{from{opacity:0;transform:translateY(5px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes yearOptionIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes lateRowOut{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-3px)}}
+@keyframes dateTextIn{from{opacity:.45;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@keyframes loginErrorIn{0%{opacity:0;transform:translateY(-3px)}100%{opacity:1;transform:translateY(0)}}
+@keyframes stylistRowIn{from{opacity:0;transform:translateY(5px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes stylistRowOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(-4px) scale(.99)}}
+@keyframes stylistRowUpdate{from{opacity:.58;transform:scale(.995)}to{opacity:1;transform:scale(1)}}
 .app-shell{height:100vh;height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden}
-.topbar{height:68px;min-height:68px;flex:0 0 68px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:relative;z-index:20;backdrop-filter:blur(16px)}
+.topbar{height:60px;min-height:60px;flex:0 0 60px;background:rgba(255,255,255,.94);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:relative;z-index:20;backdrop-filter:blur(16px)}
 .brand{display:flex;align-items:center;gap:0;min-width:220px}
 .brand-wordmark,.login-wordmark{display:flex;flex-direction:column;align-items:center;justify-content:center}
 .brand-name{font-size:14px;font-weight:750;letter-spacing:.11em;white-space:nowrap}
 .brand-sub{font-size:10px;color:var(--muted);letter-spacing:.15em;margin-top:3px;text-align:center;white-space:nowrap}
 .top-actions{display:flex;align-items:center;gap:10px}
-.user-chip{display:flex;align-items:center;gap:9px;padding:6px 11px 6px 7px;border:1px solid var(--line);border-radius:30px;background:#fff;font-size:12px;font-weight:650}
-.avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e9edf1;color:#495361;font-size:11px;font-weight:750}
+.user-chip{display:flex;align-items:center;gap:9px;padding:6px 11px 6px 7px;border:1px solid var(--line);border-radius:30px;background:#fff;font-size:12px;font-weight:650;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease}
+.avatar{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e9edf1;color:#495361;font-size:11px;font-weight:750;transition:background .2s ease,transform .2s ease}
 .btn{border:1px solid var(--line-strong);background:#fff;color:var(--dark);border-radius:9px;padding:9px 13px;font-size:12px;font-weight:650;transition:background .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease}
 .btn:hover{background:#f6f7f8;border-color:#cbd1d9;transform:translateY(-1px);box-shadow:0 3px 9px rgba(30,38,48,.07)}
 .btn:active{transform:translateY(0) scale(.97);box-shadow:none}
@@ -47,7 +60,7 @@ button{cursor:pointer}
 .btn-quiet{background:transparent;border-color:transparent;color:var(--muted)}
 .btn-danger{color:var(--red);background:#fff;border-color:#f0dada}
 .btn-small{padding:7px 10px;font-size:11px}
-.main{width:min(1500px,100%);margin:0 auto;padding:24px 28px 26px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.main{width:min(1500px,100%);margin:0 auto;padding:17px 28px 26px;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 .page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:18px;flex:0 0 auto}
 .eyebrow{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:750}
 h1{font-size:21px;letter-spacing:-.035em;margin:4px 0 0;font-weight:720}
@@ -59,27 +72,48 @@ h1{font-size:21px;letter-spacing:-.035em;margin:4px 0 0;font-weight:720}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}
 .toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;position:relative;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);min-height:60px;flex:0 0 auto;transition:background .2s ease}
 .date-tools{grid-column:2;display:flex;align-items:center;justify-content:center;gap:8px;position:static;transform:none;margin:0 auto;white-space:nowrap}
+.appointment-color-wrap{display:none;position:relative;flex:0 0 auto}
+.toolbar.has-active-appointment .appointment-color-wrap{display:block}
+.appointment-color-button{width:34px;height:34px;min-width:34px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:13px;font-weight:800;line-height:1;color:#343b45}
+.appointment-color-button:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none}
+.appointment-color-letter{display:block;height:15px;line-height:15px}
+.appointment-color-indicator{display:block;width:15px;height:3px;border-radius:3px;background:#343b45;transition:background .16s ease}
+.appointment-color-popover{position:absolute;top:calc(100% + 8px);right:0;z-index:35;display:flex;align-items:center;gap:5px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 12px 30px rgba(15,22,31,.16);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px) scale(.98);transform-origin:top right;transition:opacity .16s ease,transform .18s cubic-bezier(.2,.75,.25,1),visibility .18s ease}
+.appointment-color-popover.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+.appointment-color-swatch{width:28px;height:28px;flex:0 0 28px;display:grid;place-items:center;padding:0;border:1px solid transparent;border-radius:8px;background:transparent;cursor:pointer;transition:background .14s ease,border-color .14s ease,transform .14s ease}
+.appointment-color-swatch:hover{background:#f1f3f5;transform:translateY(-1px)}
+.appointment-color-swatch:active{transform:scale(.93)}
+.appointment-color-swatch[aria-pressed="true"]{border-color:#aab3bf;background:#f2f4f6}
+.appointment-color-dot{width:16px;height:16px;display:block;border-radius:50%;border:1px solid rgba(30,38,48,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+.appointment-color-default-mark{width:17px;height:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#343b45;font-size:13px;font-weight:800;line-height:12px}
+.appointment-color-default-mark::after{content:"";display:block;width:13px;height:3px;margin-top:1px;border-radius:3px;background:#343b45}
+.appointment-color-swatch:focus-visible{outline:2px solid #9ba7b5;outline-offset:2px}
+@media(max-width:760px){.appointment-color-popover{right:-4px;gap:3px;padding:7px}.appointment-color-swatch{width:29px;height:29px;flex-basis:29px}}
+
 .date-nav{height:34px;min-width:88px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-size:10.5px;font-weight:650}
 .date-wrap{display:flex;align-items:center;gap:10px;padding:0 10px}
-.date-wrap .date-display{border:0;background:transparent;color:var(--dark);font-weight:700;font-size:13px;outline:none;text-align:center;transition:color .18s ease,transform .18s ease;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:5px 2px;white-space:nowrap;cursor:pointer;border-radius:7px}
+.date-wrap .date-display{border:0;background:transparent;color:var(--dark);font-weight:700;font-size:13px;outline:none;text-align:center;transition:color .18s ease,background .18s ease,transform .18s ease;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:5px 2px;white-space:nowrap;cursor:pointer;border-radius:7px}
 .date-wrap .date-display:hover{color:#111820;background:#f6f7f8}
 .date-wrap .date-display:focus-visible{outline:2px solid #aeb8c4;outline-offset:3px}
 .date-display svg{width:14px;height:14px;flex:0 0 14px;color:#7c8490}
 .calendar-modal{width:min(370px,100%);max-height:min(82vh,620px);display:flex;flex-direction:column;background:#fff;border:1px solid rgba(255,255,255,.7);border-radius:19px;box-shadow:0 24px 80px rgba(15,22,31,.2);overflow:hidden;opacity:0;transform:translateY(12px) scale(.985);transition:opacity .22s ease,transform .26s cubic-bezier(.2,.75,.25,1)}
 .calendar-overlay.open .calendar-modal{opacity:1;transform:translateY(0) scale(1)}
 .calendar-head{display:flex;align-items:center;justify-content:space-between;padding:17px 18px 13px;border-bottom:1px solid var(--line)}
-.calendar-month-title{font-size:16px;font-weight:760;letter-spacing:-.02em;color:var(--dark)}
+.calendar-month-title{font-size:16px;font-weight:760;letter-spacing:-.02em;color:var(--dark);transition:opacity .16s ease,transform .16s ease}.calendar-month-title.month-change{animation:dateTextIn .18s ease both}
 .calendar-title-wrap{display:flex;align-items:center;gap:8px;min-width:0}
 .calendar-year-combo{position:relative;display:flex;align-items:center;width:96px;height:32px;box-sizing:border-box;border:1px solid var(--line);border-radius:8px;background:#f7f8fa;z-index:5}
 .calendar-year-combo:focus-within{outline:2px solid #aeb8c4;outline-offset:2px}
 .calendar-year-combo[aria-invalid="true"]{border-color:#d77b7b;background:#fffafa}
 .calendar-year-control{width:0;min-width:0;flex:1;height:100%;box-sizing:border-box;border:0;border-radius:8px 0 0 8px;background:transparent;color:var(--dark);font-family:inherit;font-size:12px;font-weight:700;line-height:1;padding:6px 3px 6px 8px;text-align:center;outline:none}
-.calendar-year-toggle{width:27px;height:100%;flex:0 0 27px;display:flex;align-items:center;justify-content:center;border:0;border-radius:0 8px 8px 0;background:transparent;color:#7c8490;cursor:pointer;padding:0}
-.calendar-year-toggle span{display:block;font-size:15px;line-height:1;transform:translateY(-1px)}
-.calendar-year-menu{display:none;position:absolute;top:calc(100% + 5px);left:0;width:100%;max-height:224px;overflow-y:auto;overscroll-behavior:contain;padding:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(15,22,31,.16);z-index:30}
-.calendar-year-menu.open{display:block}
-.calendar-year-option{display:block;width:100%;min-height:29px;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:var(--dark);font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;text-align:center;cursor:pointer}
-.calendar-year-option:hover,.calendar-year-option:focus-visible{background:#f1f3f5;outline:none}
+.calendar-year-toggle{width:27px;height:100%;flex:0 0 27px;display:flex;align-items:center;justify-content:center;border:0;border-radius:0 8px 8px 0;background:transparent;color:#7c8490;cursor:pointer;padding:0;transition:background .16s ease,color .16s ease,transform .16s ease}
+.calendar-year-toggle span{display:block;font-size:15px;line-height:1;transform:translateY(-1px);transition:transform .18s ease}
+.calendar-year-toggle:hover{background:#eef1f4;color:#343b45}
+.calendar-year-combo.menu-open .calendar-year-toggle span{transform:translateY(-1px) rotate(180deg)}
+.calendar-year-toggle:active{transform:scale(.94)}
+.calendar-year-menu{display:block;position:absolute;top:calc(100% + 5px);left:0;width:100%;max-height:224px;overflow-y:auto;overscroll-behavior:contain;padding:4px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(15,22,31,.16);z-index:30;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-5px) scale(.99);transform-origin:top center;transition:opacity .16s ease,transform .19s cubic-bezier(.2,.75,.25,1),visibility .19s ease}
+.calendar-year-menu.open{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0) scale(1)}
+.calendar-year-option{display:block;width:100%;min-height:29px;padding:5px 8px;border:0;border-radius:6px;background:transparent;color:var(--dark);font-family:inherit;font-size:12px;font-weight:600;line-height:1.3;text-align:center;cursor:pointer;transition:background .14s ease,color .14s ease,transform .14s ease}
+.calendar-year-option:hover,.calendar-year-option:focus-visible{background:#f1f3f5;outline:none}.calendar-year-option:active{transform:scale(.98)}.calendar-year-menu.open .calendar-year-option{animation:yearOptionIn .16s ease both;animation-delay:var(--option-delay,0ms)}
 .calendar-year-option.selected{background:#edf1f5;color:#202833}
 .calendar-year-empty{padding:9px 5px;color:#7c8490;font-size:11px;text-align:center}
 @media(max-width:390px){
@@ -93,18 +127,24 @@ h1{font-size:21px;letter-spacing:-.035em;margin:4px 0 0;font-weight:720}
 
 .calendar-month-actions{display:flex;gap:6px}
 .calendar-month-actions .btn{width:34px;height:32px;padding:0;font-size:16px}
-.calendar-content{padding:13px 15px 12px}
+.calendar-content{padding:13px 15px 12px;touch-action:pan-y;overscroll-behavior-x:contain;-webkit-user-select:none;user-select:none}
 .calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+/* Keep a six-week calendar viewport so month changes never resize the dialog. */
+.calendar-days-viewport{width:100%;height:278px;overflow:hidden;position:relative;touch-action:pan-y;overscroll-behavior-x:contain;cursor:grab}
+.calendar-days-track{display:flex;width:300%;transform:translate3d(-33.333333%,0,0);transition:transform .28s cubic-bezier(.22,.75,.25,1);will-change:transform}
+.calendar-days-track>.calendar-grid{flex:0 0 33.333333%;width:33.333333%;min-width:0;grid-template-rows:repeat(6,43px);align-content:start}
+.calendar-days-track.is-dragging{transition:none;cursor:grabbing}
+.calendar-days-viewport.is-dragging{cursor:grabbing}
 .calendar-weekday{height:28px;display:grid;place-items:center;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.02em}
 .calendar-day{position:relative;height:43px;border:1px solid transparent;background:#fff;border-radius:10px;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;font-size:12px;font-weight:600;transition:background .14s ease,border-color .14s ease,transform .14s ease}
 .calendar-day:hover{background:#f5f7f9;border-color:#e4e8ed}
 .calendar-day:active{transform:scale(.95)}
 .calendar-day.other-month{visibility:hidden;pointer-events:none}
 .calendar-day.today:not(.selected){border-color:#d6dce3;color:#343b45;font-weight:800}
-.calendar-day.selected{background:var(--dark);color:#fff;border-color:var(--dark);font-weight:800}
+.calendar-day.selected{background:var(--dark);color:#fff;border-color:var(--dark);font-weight:800}.calendar-day:active .calendar-day-dot{transform:scale(1.2)}.calendar-day.is-entering{animation:calendarDayIn .2s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--day-delay,0ms)}
 .calendar-day-number{line-height:1}
 .calendar-day-dots{height:5px;display:flex;align-items:center;justify-content:center;gap:3px}
-.calendar-day-dot{width:5px;height:5px;border-radius:50%;display:block}
+.calendar-day-dot{width:5px;height:5px;border-radius:50%;display:block;transition:transform .18s ease,opacity .18s ease}
 .calendar-day-dot.appointment{background:#20a6b5}
 .calendar-day-dot.leave{background:#d77b7b}
 .calendar-legend{display:flex;align-items:center;justify-content:center;gap:18px;padding:12px 4px 2px;color:var(--muted);font-size:10px}
@@ -113,7 +153,7 @@ h1{font-size:21px;letter-spacing:-.035em;margin:4px 0 0;font-weight:720}
 .calendar-foot{display:flex;justify-content:space-between;gap:8px;padding:12px 17px;border-top:1px solid var(--line);background:#fcfcfd}
 .calendar-foot .btn{min-width:80px}
 
-.day-label{font-size:12px;color:var(--muted);min-width:38px}
+.day-label{display:inline-flex;align-items:center;justify-content:center;min-width:0;padding:5px 8px;border:1px solid #e6e9ed;border-radius:6px;background:#f1f3f5;color:#4b5563;font-size:10px;font-weight:750;letter-spacing:.045em;line-height:1;white-space:nowrap;text-transform:uppercase;transition:background .18s ease,border-color .18s ease,color .18s ease}.date-display #dateValue.date-change,.day-label.date-change{animation:dateTextIn .2s ease both}
 .legend{grid-column:3;justify-self:end;display:flex;align-items:center;gap:14px;color:var(--muted);font-size:11px;position:static;transform:none;white-space:nowrap}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px}
 .dot.available{background:#cbd3dc}.dot.leave{background:#d77b7b}
@@ -131,12 +171,12 @@ tbody td{height:34px;min-height:34px;background:#fff;padding:3px 5px;font-size:1
 tbody td.appointment-cell{vertical-align:middle;padding:3px 5px;background:#fff;transition:background .16s ease,box-shadow .16s ease}
 tbody td.appointment-cell:focus-within{box-shadow:inset 0 0 0 2px #9ba7b5;background:#fbfcfe}
 .appointment-editor-wrap{display:flex;align-items:center;justify-content:center;width:100%;min-height:27px;margin:0;padding:0}
-.appointment-editor{display:block;width:100%;min-width:0;min-height:1.3em;margin:0;padding:0;border:0;outline:none;cursor:text;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.3}
+.appointment-editor{display:block;width:100%;min-width:0;min-height:1.3em;margin:0;padding:0;border:0;outline:none;cursor:text;text-align:center;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.3;font-family:Inter,"Noto Sans SC","Noto Sans TC","PingFang SC","Microsoft YaHei",sans-serif;font-size:inherit;font-weight:500;letter-spacing:-.01em;font-kerning:normal;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 tbody td.leave-cell{background:var(--red-soft);color:#9c5555;cursor:not-allowed}
 thead th.leave-head{background:#f8eded;color:#a35a5a}
 thead th.stylist-head-cell{padding:0}
-.stylist-head-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin:0;padding:8px 4px;border:0;border-radius:0;appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;line-height:1.25;text-align:center;white-space:normal;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
-.stylist-head-button:active{background:rgba(80,90,105,.08)}
+.stylist-head-button{display:flex;align-items:center;justify-content:center;width:100%;min-height:42px;margin:0;padding:8px 4px;border:0;border-radius:0;appearance:none;-webkit-appearance:none;background:transparent;color:inherit;font:inherit;line-height:1.25;text-align:center;white-space:normal;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;transition:background .16s ease,color .16s ease,transform .16s ease}
+.stylist-head-button:active{background:rgba(80,90,105,.08);transform:scale(.99)}
 .stylist-head-button:focus-visible{outline:2px solid #9ba7b5;outline-offset:-3px}
 /* Hover styling is only for true mouse/trackpad devices. Touch browsers can
    keep :hover latched after a tap, which used to tint the entire appointment row. */
@@ -146,14 +186,12 @@ thead th.stylist-head-cell{padding:0}
     transition:background .14s ease;
   }
 }
-/* A focused appointment remains highlighted only inside its own cell. */
-tbody td.appointment-cell:focus-within{
-  background:#fbfcfe;
-  box-shadow:inset 0 0 0 2px #9ba7b5;
-}
 #tableBody.animate-rows tr{animation:rowIn .22s ease both}
-.late-row.row-reveal{animation:rowIn .22s ease both}
-.late-toggle td{position:static!important;background:var(--dark-2)!important;color:#fff!important;padding:11px!important;font-size:11px!important;font-weight:700!important;letter-spacing:.02em;cursor:pointer;text-align:center!important}
+/* Late-hour toggle animations must override the table's initial row animation. */
+#tableBody.animate-rows .late-row.row-reveal{animation:rowIn .22s ease both}
+#tableBody.animate-rows .late-row.row-collapse{animation:lateRowOut .16s ease both}
+.late-toggle td{position:static!important;background:var(--dark-2)!important;color:#fff!important;padding:11px!important;font-size:11px!important;font-weight:700!important;letter-spacing:.02em;cursor:pointer;text-align:center!important;transition:background .18s ease,color .18s ease}
+.late-toggle td:hover{background:#3d4652!important}.late-toggle td:active{background:#2e3540!important}
 .late-row{display:none}
 .footer-row td{position:static!important;background:#fbfcfd!important;color:#a1a8b1!important;font-size:9px!important;letter-spacing:.15em;padding:15px!important;text-align:center!important}
 .save-toast{position:fixed;right:22px;bottom:22px;background:var(--dark);color:#fff;padding:11px 16px;border-radius:10px;font-size:11px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none;z-index:80}
@@ -169,7 +207,7 @@ tbody td.appointment-cell:focus-within{
 .modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:14px 23px;border-top:1px solid var(--line);background:#fcfcfd}
 .field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
 .field label{font-size:11px;font-weight:700;color:#58616d}
-.field input,.field select,.field textarea{width:100%;border:1px solid var(--line-strong);border-radius:9px;padding:11px 12px;outline:none;background:#fff;color:var(--ink);font-size:13px}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line-strong);border-radius:9px;padding:11px 12px;outline:none;background:#fff;color:var(--ink);font-size:13px;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
 .field textarea{resize:vertical;min-height:92px;line-height:1.5;font-family:inherit}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:#8c98a7;box-shadow:0 0 0 3px #edf0f3}
 .pin-list{display:flex;flex-direction:column;gap:9px}
@@ -178,11 +216,21 @@ tbody td.appointment-cell:focus-within{
 .pin-avatar{width:34px;height:34px;border-radius:11px;background:#eef1f4;display:grid;place-items:center;font-size:12px;font-weight:800;color:#515b67;flex-shrink:0}
 .pin-name{font-size:12px;font-weight:750}
 .pin-meta{font-size:10px;color:var(--muted);margin-top:3px}
-.pin-status{font-size:9px;font-weight:750;color:var(--green);background:var(--green-soft);padding:4px 7px;border-radius:20px}
+.pin-status{font-size:9px;font-weight:750;color:var(--green);background:var(--green-soft);padding:4px 7px;border-radius:20px;transition:background .18s ease,color .18s ease,transform .18s ease}
 .pin-status.off{color:var(--muted);background:#f0f1f3}
 .pin-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.stylist-fixed{font-size:9px;font-weight:750;color:#69727e;background:#f0f1f3;padding:5px 8px;border-radius:20px;white-space:nowrap}.pin-row.walk-in-row{background:#f8f9fa;border-style:dashed}.pin-row .btn{white-space:nowrap}
+.stylist-order-controls{display:flex;align-items:center;gap:4px;margin-right:2px}
+.stylist-order-btn{min-width:30px;height:30px;padding:0 7px;display:grid;place-items:center;font-size:15px;line-height:1}
+.stylist-order-btn:disabled{opacity:.32;cursor:not-allowed;transform:none;box-shadow:none}
+.stylist-drag-handle{display:inline-flex;align-items:center;justify-content:center;width:22px;height:30px;color:#9aa2ac;font-size:18px;line-height:1;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;transition:color .16s ease,transform .16s ease}
+.stylist-drag-handle:active{cursor:grabbing;color:#4e5967;transform:scale(1.08)}
+.pin-row.dragging{opacity:.48;transform:scale(.995);transition:opacity .16s ease,transform .16s ease}
+.pin-row.drag-over{border-color:#8995a4;background:#f6f8fa;box-shadow:0 0 0 2px rgba(137,149,164,.12);transition:border-color .16s ease,background .16s ease,box-shadow .16s ease}
+.pin-row.row-enter{animation:stylistRowIn .22s cubic-bezier(.2,.75,.25,1) both;animation-delay:var(--row-delay,0ms)}.pin-row.row-exit{animation:stylistRowOut .18s ease both}.pin-row.row-update{animation:stylistRowUpdate .2s ease both}
+@media(max-width:560px){.pin-row{align-items:flex-start}.pin-actions{max-width:58%;gap:4px}.stylist-order-controls{gap:3px}.stylist-order-btn{min-width:28px;height:29px;padding:0 5px}.stylist-drag-handle{display:none}}
 .locked-note{display:flex;align-items:center;gap:8px;padding:11px 12px;background:#f7f8fa;border-radius:10px;color:#69727e;font-size:10px;margin-bottom:13px}
-.empty-note{padding:22px;text-align:center;color:var(--muted);font-size:12px}
+#stylistEditError,#generalPinError,#adminPinError{opacity:0;transform:translateY(-3px);transition:opacity .16s ease,transform .16s ease}
+#stylistEditError:not(:empty),#generalPinError:not(:empty),#adminPinError:not(:empty){opacity:1;transform:translateY(0);animation:loginErrorIn .16s ease both}
 .login-screen{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 50% 0%,#fff 0%,#f4f5f7 65%)}
 .login-card{width:min(390px,100%);background:rgba(255,255,255,.94);border:1px solid #e7e9ed;border-radius:22px;box-shadow:0 18px 60px rgba(30,38,48,.09);padding:34px 32px 28px;text-align:center;animation:loginCardIn .48s cubic-bezier(.2,.75,.25,1) both}
 .login-wordmark{margin:0 auto 17px;animation:contentIn .45s .06s ease both}
@@ -199,7 +247,9 @@ tbody td.appointment-cell:focus-within{
 .key:hover{background:#f7f8fa;border-color:#d4d9e0;transform:translateY(-1px);box-shadow:0 3px 8px rgba(30,38,48,.05)}
 .key:active{transform:scale(.96);box-shadow:none}
 .key.utility{font-size:11px;color:#7b8490;background:#f8f9fa}
-.login-error{height:17px;margin-top:13px;color:var(--red);font-size:10px}
+.login-error{height:17px;margin-top:13px;color:var(--red);font-size:10px;opacity:0;transform:translateY(-2px);transition:opacity .16s ease,transform .16s ease}.login-error.visible{opacity:1;transform:translateY(0);animation:loginErrorIn .18s ease both}
+.login-screen.screen-enter,.app-shell.screen-enter{animation:screenIn .28s cubic-bezier(.2,.75,.25,1) both}
+.login-screen.screen-enter .login-card{animation:loginCardIn .42s cubic-bezier(.2,.75,.25,1) both}
 .hidden{display:none!important}
 
 @media(min-width:761px) and (max-width:1000px){
@@ -208,9 +258,9 @@ tbody td.appointment-cell:focus-within{
  .legend{order:1;grid-column:auto;justify-self:center;white-space:normal;justify-content:center;gap:14px;font-size:10px}
 }
 @media(max-width:760px){
- .topbar{height:60px;min-height:60px;flex-basis:60px;padding:0 14px}.brand{min-width:0}.brand-name{font-size:12px}.brand-sub{font-size:8px}.top-actions{gap:6px}.user-chip{padding:5px 8px 5px 5px}.top-actions .btn{padding:8px 9px;font-size:10px}
- .main{padding:16px 12px 14px}.page-heading{align-items:flex-start;margin-bottom:12px}.eyebrow{font-size:8px}h1{font-size:18px;margin-top:3px}.subheading{font-size:9px;max-width:230px;line-height:1.4;margin-top:3px}.heading-actions{flex-direction:column;align-items:flex-end;gap:6px}.heading-actions .btn{font-size:10px;padding:7px 8px}
- .toolbar{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:8px 8px 9px;min-height:68px}.date-tools{position:static;transform:none;order:0;white-space:nowrap;gap:5px}.date-nav{min-width:78px;height:32px;padding:0 7px;font-size:9.5px}.date-wrap{gap:5px;padding:0 3px}.date-wrap .date-display{font-size:11px;gap:5px}.date-display svg{width:12px;height:12px;flex-basis:12px}.legend{position:static;transform:none;order:1;font-size:9px;gap:10px;white-space:nowrap;justify-content:center}.table-scroll{max-height:none;min-height:0}
+ .topbar{height:54px;min-height:54px;flex-basis:54px;padding:0 14px}.brand{min-width:0}.brand-name{font-size:12px}.brand-sub{font-size:8px}.top-actions{gap:6px}.user-chip{padding:5px 8px 5px 5px}.top-actions .btn{padding:8px 9px;font-size:10px}
+ .main{padding:12px 12px 14px}.page-heading{align-items:flex-start;margin-bottom:12px}.eyebrow{font-size:8px}h1{font-size:18px;margin-top:3px}.subheading{font-size:9px;max-width:230px;line-height:1.4;margin-top:3px}.heading-actions{flex-direction:column;align-items:flex-end;gap:6px}.heading-actions .btn{font-size:10px;padding:7px 8px}
+ .toolbar{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;padding:8px 8px 9px;min-height:68px}.date-tools{position:static;transform:none;order:0;white-space:nowrap;gap:5px}.date-nav{min-width:78px;height:32px;padding:0 7px;font-size:9.5px}.date-wrap{gap:5px;padding:0 3px}.day-label{font-size:9px;padding:4px 6px;letter-spacing:.035em}.date-wrap .date-display{font-size:11px;gap:5px}.date-display svg{width:12px;height:12px;flex-basis:12px}.legend{position:static;transform:none;order:1;font-size:9px;gap:10px;white-space:nowrap;justify-content:center}.table-scroll{max-height:none;min-height:0}
  col.time-col{width:52px}col.staff-col{width:104px}thead th{padding:9px 4px}tbody td{height:32px;min-height:32px;padding:2px 4px;font-size:10px}tbody td.appointment-cell{min-height:32px;padding:2px 4px}.appointment-editor-wrap{min-height:27px}
  .login-card{padding:29px 23px 24px}
  .modal{max-height:88vh}.modal-head{padding:17px 17px 13px}.modal-body{padding:15px 15px 17px}.modal-foot{padding:12px 15px}.pin-row{align-items:flex-start;padding:10px;gap:8px}.pin-person{gap:8px}.pin-avatar{width:30px;height:30px}.pin-actions{max-width:55%;gap:4px}.pin-actions .btn{padding:6px 7px;font-size:10px}
@@ -270,6 +320,20 @@ tbody td.appointment-cell:focus-within{
           <button class="btn date-nav" id="prevDay">Previous day</button>
           <div class="date-wrap"><button type="button" class="date-display" id="datePicker" aria-haspopup="dialog" aria-controls="calendarOverlay" aria-expanded="false"><span id="dateValue"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17"/></svg></button><span class="day-label" id="dayOfWeek"></span></div>
           <button class="btn date-nav" id="nextDay">Next day</button>
+          <div class="appointment-color-wrap" id="appointmentColorWrap">
+            <button type="button" class="btn appointment-color-button" id="appointmentColorBtn" aria-label="Appointment text color" title="Appointment text color" disabled>
+              <span class="appointment-color-letter" aria-hidden="true">A</span><span class="appointment-color-indicator" id="appointmentColorIndicator" aria-hidden="true"></span>
+            </button>
+            <div class="appointment-color-popover" id="appointmentColorPopover" role="group" aria-label="Appointment text colors">
+              <button type="button" class="appointment-color-swatch" data-appointment-color="default" aria-label="Default color" title="Default color" aria-pressed="true"><span class="appointment-color-default-mark" aria-hidden="true">A</span></button>
+              <button type="button" class="appointment-color-swatch" data-appointment-color="#C43D3D" aria-label="Red" title="Red"><span class="appointment-color-dot" style="background:#C43D3D" aria-hidden="true"></span></button>
+              <button type="button" class="appointment-color-swatch" data-appointment-color="#C26A27" aria-label="Orange" title="Orange"><span class="appointment-color-dot" style="background:#C26A27" aria-hidden="true"></span></button>
+              <button type="button" class="appointment-color-swatch" data-appointment-color="#8A7018" aria-label="Gold" title="Gold"><span class="appointment-color-dot" style="background:#8A7018" aria-hidden="true"></span></button>
+              <button type="button" class="appointment-color-swatch" data-appointment-color="#37865A" aria-label="Green" title="Green"><span class="appointment-color-dot" style="background:#37865A" aria-hidden="true"></span></button>
+              <button type="button" class="appointment-color-swatch" data-appointment-color="#3478B9" aria-label="Blue" title="Blue"><span class="appointment-color-dot" style="background:#3478B9" aria-hidden="true"></span></button>
+              <button type="button" class="appointment-color-swatch" data-appointment-color="#7956A8" aria-label="Purple" title="Purple"><span class="appointment-color-dot" style="background:#7956A8" aria-hidden="true"></span></button>
+            </div>
+          </div>
         </div>
         <div class="legend"><span id="legendOpen"><i class="dot available"></i>Available</span><span id="legendLeave"><i class="dot leave"></i>On leave (tap a stylist name to toggle)</span></div>
       </div>
@@ -291,7 +355,7 @@ tbody td.appointment-cell:focus-within{
       <button class="btn btn-quiet btn-small" data-close="stylistManagerOverlay">✕</button>
     </div>
     <div class="modal-body">
-      <div class="locked-note" id="stylistManagerNote">Gary and Marcus have fixed administrator PINs.</div>
+      <div class="locked-note" id="stylistManagerNote">Admin manages Gary and Marcus’ PINs. Gary and Marcus can manage PINs for other stylists and General / Walk In. All PINs must be unique.</div>
       <div class="pin-list" id="stylistList"></div>
     </div>
     <div class="modal-foot">
@@ -305,8 +369,8 @@ tbody td.appointment-cell:focus-within{
   <section class="modal">
     <div class="modal-head"><div><div class="modal-title" id="stylistEditTitle">Add Stylist</div><div class="modal-desc" id="stylistEditDesc">Set the stylist name and personal PIN.</div></div><button class="btn btn-quiet btn-small" data-close="stylistEditOverlay">✕</button></div>
     <div class="modal-body">
-      <div class="field"><label id="stylistNameLabel" for="stylistNameInput">Stylist Name</label><input id="stylistNameInput" placeholder="e.g. Elvin" autocomplete="off"></div>
-      <div class="field"><label id="stylistPinLabel" for="stylistPinInput">4-digit PIN</label><input id="stylistPinInput" inputmode="numeric" maxlength="4" placeholder="Enter 4 digits" autocomplete="off"></div>
+      <div class="field"><label id="stylistNameLabel" for="stylistNameInput">Stylist Name</label><input id="stylistNameInput" placeholder="e.g. Stylist name" autocomplete="off"></div>
+      <div class="field"><label id="stylistPinLabel" for="stylistPinInput">4-digit PIN</label><input id="stylistPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4 digits" autocomplete="off"></div>
       <div id="stylistEditError" style="font-size:10px;color:#b94b4b;min-height:15px"></div>
     </div>
     <div class="modal-foot"><button class="btn" data-close="stylistEditOverlay" id="cancelStylistEdit">Cancel</button><button class="btn btn-dark" id="saveStylistBtn">Save Stylist</button></div>
@@ -333,7 +397,7 @@ tbody td.appointment-cell:focus-within{
       <button class="btn btn-quiet btn-small" data-close="walkInPinOverlay">✕</button>
     </div>
     <div class="modal-body">
-      <div class="field"><label id="generalPinLabel" for="generalPinInput">General PIN · 4 digits</label><input id="generalPinInput" inputmode="numeric" maxlength="4" placeholder="Enter 4 digits" autocomplete="off"></div>
+      <div class="field"><label id="generalPinLabel" for="generalPinInput">General PIN · 4 digits</label><input id="generalPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="Enter 4 digits" autocomplete="off"></div>
       <div id="generalPinError" style="font-size:10px;color:#b94b4b;min-height:15px"></div>
     </div>
     <div class="modal-foot">
@@ -346,12 +410,12 @@ tbody td.appointment-cell:focus-within{
 <div class="overlay" id="adminPinOverlay">
   <section class="modal">
     <div class="modal-head">
-      <div><div class="modal-title" id="adminPinTitle">Change Owner PINs</div><div class="modal-desc" id="adminPinDesc">Enter a new 4-digit PIN for either owner. Leave a field blank to keep its current PIN.</div></div>
+      <div><div class="modal-title" id="adminPinTitle">Change Owner PINs</div><div class="modal-desc" id="adminPinDesc">Existing PINs appear masked. Enter a new 4-digit PIN to replace one, or leave the field unchanged or empty to keep the current setting.</div></div>
       <button class="btn btn-quiet btn-small" data-close="adminPinOverlay">✕</button>
     </div>
     <div class="modal-body">
-      <div class="field"><label id="garyPinLabel" for="garyNewPinInput">New Gary PIN</label><input id="garyNewPinInput" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" autocomplete="off"></div>
-      <div class="field"><label id="marcusPinLabel" for="marcusNewPinInput">New Marcus PIN</label><input id="marcusNewPinInput" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" autocomplete="off"></div>
+      <div class="field"><label id="garyPinLabel" for="garyNewPinInput">New Gary PIN</label><input id="garyNewPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" autocomplete="off"></div>
+      <div class="field"><label id="marcusPinLabel" for="marcusNewPinInput">New Marcus PIN</label><input id="marcusNewPinInput" type="password" inputmode="numeric" maxlength="4" placeholder="New 4-digit PIN" autocomplete="off"></div>
       <div id="adminPinError" style="font-size:10px;color:#b94b4b;min-height:15px"></div>
     </div>
     <div class="modal-foot">
@@ -379,7 +443,13 @@ tbody td.appointment-cell:focus-within{
     </div>
     <div class="calendar-content">
       <div class="calendar-grid" id="calendarWeekdays"></div>
-      <div class="calendar-grid" id="calendarDays"></div>
+      <div class="calendar-days-viewport" id="calendarDaysViewport">
+        <div class="calendar-days-track" id="calendarDaysTrack">
+          <div class="calendar-grid" id="calendarDaysPrevious" aria-hidden="true" inert></div>
+          <div class="calendar-grid" id="calendarDays"></div>
+          <div class="calendar-grid" id="calendarDaysNext" aria-hidden="true" inert></div>
+        </div>
+      </div>
       <div class="calendar-legend">
         <span class="calendar-legend-item"><i class="calendar-day-dot appointment"></i><span id="calendarAppointmentLabel">Appointment</span></span>
         <span class="calendar-legend-item"><i class="calendar-day-dot leave"></i><span id="calendarLeaveLabel">Stylist Leave</span></span>
@@ -394,30 +464,7 @@ tbody td.appointment-cell:focus-within{
 
 <div class="save-toast" id="saveToast">已保存</div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import {
-  getDatabase, ref, get, update, onValue
-} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyC5Zf8ZuijiPBhHi7p3z_3KCE_TNgstEjo",
-  authDomain: "pisces-appointment-v2.firebaseapp.com",
-  databaseURL: "https://pisces-appointment-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
-  projectId: "pisces-appointment-v2",
-  storageBucket: "pisces-appointment-v2.firebasestorage.app",
-  messagingSenderId: "384073082207",
-  appId: "1:384073082207:web:5b4c8349e9e6a3563a42ea"
-};
-
-const firebaseApp = initializeApp(firebaseConfig);
-const firebaseDatabase = getDatabase(firebaseApp);
-const FIREBASE_DATA_ROOT = "piscesAppointment";
-let firebaseReady = false;
-let firebaseSyncReady = false;
-let applyingFirebaseSnapshot = false;
-let pendingFirebaseDayRender = false;
-let firebaseInitialisationStarted = false;
+<script>
 
 function detectSystemLanguage(){
   // Prefer the runtime's current default locale, then fall back to browser language.
@@ -440,32 +487,32 @@ setDocumentLanguage();
 const LANG = {
  zh:{
   loginTitle:"输入 PIN 码",loginCopy:"请输入 PIN 码以进入预约系统",logout:"退出",clear:"清除",adminTag:"管理员",
-  stylistManagerTitle:"管理理发师",stylistManagerDesc:"查看所有理发师，并管理姓名和个人 PIN。",stylistManagerNote:"Gary 与 Marcus 的 PIN 只能通过 Admin PIN 修改。Walk In 可在此设置共用 General PIN。其他理发师使用独立 4 位 PIN。",addStylist:"＋ 新增理发师",close:"关闭",
+  stylistManagerTitle:"管理理发师",stylistManagerDesc:"查看所有理发师，并管理姓名和个人 PIN。",stylistManagerNote:"Gary 和 Marcus 的 PIN 由 Admin 管理。Gary 和 Marcus 可管理其他理发师及 General / Walk In 的 PIN。所有 PIN 必须保持唯一。",addStylist:"＋ 新增理发师",close:"关闭",
   eyebrow:"PISCES · 每日营运",pageTitle:"预约时间表",pageSubtitle:"管理每日预约 · 点击空格即可输入预约内容",
   manageStylist:"管理理发师",today:"回到今天",previousDay:"前一天",nextDay:"后一天",normal:"正常营业",leaveLegend:"休假（点击理发师名称切换）",calendarAppointment:"有预约",calendarLeave:"理发师休假",calendarToday:"今天",calendarClose:"关闭",
-  time:"时间",leave:"休假",leaveHeaderTitle:"点击切换理发师休假状态",lateShow:"▼ 展开晚间时段 (8:00 PM – 3:00 AM)",lateHide:"▲ 收起晚间时段 (8:00 PM – 3:00 AM)",
-  placeholder:"点击输入",addTitle:"新增理发师",editTitle:"编辑理发师",editDesc:"设置理发师姓名和个人 PIN。",stylistName:"理发师姓名",pinLabel:"4 位数 PIN",namePlaceholder:"例如：Elvin",pinPlaceholder:"输入 4 位数字",
-  saveStylist:"保存理发师",cancel:"取消",confirmAction:"确认操作",confirmProceed:"确认",leaveActionTitle:"修改休假状态",workActionTitle:"恢复上班状态",deleteActionTitle:"删除理发师",saved:"已保存",firebaseConnecting:"正在连接云端…",firebaseOffline:"云端暂时无法连接，当前使用本机数据。",pinUsed:"这个 PIN 已经被使用，请换一个",nameUsed:"这个理发师名字已经存在",enterName:"请填写理发师姓名",pinFormat:"PIN 必须为 4 位数字",fixed:"固定管理员",active:"启用中",inactive:"已停用",edit:"编辑",disable:"停用",enable:"启用",delete:"删除",pinMeta:"PIN · ",fixedMeta:"管理员 PIN 由 Admin 修改",noPin:"尚未设置 PIN",walkIn:"Walk In（固定在名单最后）",setPin:"设置 PIN",changePin:"修改 PIN",generalPinTitle:"设置 General PIN",generalPinDesc:"初级员工共用此 PIN，登录后统一显示为 Walk In。",generalPinLabel:"General PIN · 4 位数字",savePin:"保存 PIN",adminPinButton:"Admin PIN",adminPinTitle:"修改管理员 PIN",adminPinDesc:"输入 Gary 或 Marcus 的新 4 位 PIN；留空则保留原 PIN。",garyNewPin:"Gary 新 PIN",marcusNewPin:"Marcus 新 PIN",saveChanges:"保存修改",pinSaved:"PIN 已保存",adminPinFormat:"请输入有效的 4 位数字 PIN。",deleteConfirm:"确定删除 {name}？该理发师将从预约表格移除。",
+  appointmentTextColor:"预约字体颜色",appointmentColorDefault:"默认颜色",time:"时间",leave:"休假",leaveHeaderTitle:"点击切换理发师休假状态",lateShow:"▼ 展开晚间时段 (8:00 PM – 3:00 AM)",lateHide:"▲ 收起晚间时段 (8:00 PM – 3:00 AM)",
+  placeholder:"点击输入",addTitle:"新增理发师",editTitle:"编辑理发师",editDesc:"设置理发师姓名和个人 PIN。",stylistName:"理发师姓名",pinLabel:"4 位数 PIN",namePlaceholder:"例如：理发师姓名",pinPlaceholder:"输入 4 位数字",
+  saveStylist:"保存理发师",cancel:"取消",confirmAction:"确认操作",confirmProceed:"确认",leaveActionTitle:"修改休假状态",workActionTitle:"恢复上班状态",deleteActionTitle:"删除理发师",saved:"已保存",pinUsed:"这个 PIN 已经被使用，请换一个",nameUsed:"这个理发师名字已经存在",enterName:"请填写理发师姓名",pinFormat:"PIN 必须为 4 位数字",fixed:"固定管理员",moveUp:"上移",moveDown:"下移",dragToReorder:"拖动以调整顺序",active:"启用中",inactive:"已停用",edit:"编辑",disable:"停用",enable:"启用",delete:"删除",pinMeta:"PIN · ",fixedMeta:"管理员 PIN 由 Admin 修改",noPin:"尚未设置 PIN",walkIn:"Walk In（固定在名单最后）",setPin:"设置 PIN",changePin:"修改 PIN",generalPinTitle:"设置 General PIN",generalPinDesc:"General / Walk In 默认没有 PIN。Gary 或 Marcus 可在需要时设置共用 PIN。",generalPinLabel:"General PIN · 4 位数字",savePin:"保存 PIN",adminPinButton:"Admin PIN",adminPinTitle:"修改管理员 PIN",adminPinDesc:"已设置的 PIN 会以遮罩显示。输入新的 4 位数字即可更改；保持原样或留空，则保留当前设置。",garyNewPin:"Gary 新 PIN",marcusNewPin:"Marcus 新 PIN",saveChanges:"保存修改",pinSaved:"PIN 已更新",adminPinFormat:"请输入有效的 4 位数字 PIN。",deleteConfirm:"确定删除 {name}？该理发师将从预约表格移除。",
   leaveConfirm:"确定将 {name} 设为休假吗？原有预约内容会保留。",workConfirm:"确定将 {name} 恢复为正常上班吗？",wrongPin:"PIN 不正确或已停用，请重试",footer:"PISCES HAIR STUDIO · 保留所有权利"
  },
  en:{
   loginTitle:"Enter your PIN",loginCopy:"Enter your PIN to access the appointment system",logout:"Log out",clear:"Clear",adminTag:"Administrator",
-  stylistManagerTitle:"Manage Stylist",stylistManagerDesc:"View all stylists and manage names and personal PINs.",stylistManagerNote:"Gary and Marcus PINs can only be changed through Admin PIN. Set the shared General PIN for Walk In here. Other stylists use individual 4-digit PINs.",addStylist:"＋ Add Stylist",close:"Close",
+  stylistManagerTitle:"Manage Stylist",stylistManagerDesc:"View all stylists and manage names and personal PINs.",stylistManagerNote:"Admin manages Gary and Marcus’ PINs. Gary and Marcus can manage PINs for other stylists and General / Walk In. All PINs must be unique.",addStylist:"＋ Add Stylist",close:"Close",
   eyebrow:"PISCES · DAILY OPERATIONS",pageTitle:"Appointment Schedule",pageSubtitle:"Manage daily appointments · Select a cell to enter an appointment",
   manageStylist:"Manage Stylist",today:"Today",previousDay:"Previous day",nextDay:"Next day",normal:"Available",leaveLegend:"On leave (tap a stylist name to toggle)",calendarAppointment:"Appointment",calendarLeave:"Stylist Leave",calendarToday:"Today",calendarClose:"Close",
-  time:"Time",leave:"OFF",leaveHeaderTitle:"Click to toggle stylist leave status",lateShow:"▼ Show Late Hours (8:00 PM – 3:00 AM)",lateHide:"▲ Hide Late Hours (8:00 PM – 3:00 AM)",
-  placeholder:"Tap to type",addTitle:"Add Stylist",editTitle:"Edit Stylist",editDesc:"Set the stylist name and personal PIN.",stylistName:"Stylist Name",pinLabel:"4-digit PIN",namePlaceholder:"e.g. Elvin",pinPlaceholder:"Enter 4 digits",
-  saveStylist:"Save Stylist",cancel:"Cancel",confirmAction:"Confirm action",confirmProceed:"Confirm",leaveActionTitle:"Set stylist on leave",workActionTitle:"Restore working status",deleteActionTitle:"Delete stylist",saved:"Saved",firebaseConnecting:"Connecting to cloud…",firebaseOffline:"Cloud unavailable. Using local data for now.",pinUsed:"This PIN is already in use. Choose another.",nameUsed:"This stylist name already exists.",enterName:"Please enter a stylist name.",pinFormat:"PIN must contain 4 digits.",fixed:"Fixed admin",active:"Active",inactive:"Disabled",edit:"Edit",disable:"Disable",enable:"Enable",delete:"Delete",pinMeta:"PIN · ",fixedMeta:"Owner PIN managed by Admin",noPin:"PIN not set",walkIn:"Walk In (always last)",setPin:"Set PIN",changePin:"Change PIN",generalPinTitle:"Set General PIN",generalPinDesc:"Junior staff share this PIN and all sign in as Walk In.",generalPinLabel:"General PIN · 4 digits",savePin:"Save PIN",adminPinButton:"Admin PIN",adminPinTitle:"Change Owner PINs",adminPinDesc:"Enter a new 4-digit PIN for Gary or Marcus. Leave a field blank to keep its current PIN.",garyNewPin:"New Gary PIN",marcusNewPin:"New Marcus PIN",saveChanges:"Save Changes",pinSaved:"PIN saved",adminPinFormat:"Enter a valid 4-digit PIN.",deleteConfirm:"Delete {name}? This stylist will be removed from the appointment table.",
+  appointmentTextColor:"Appointment text color",appointmentColorDefault:"Default color",time:"Time",leave:"OFF",leaveHeaderTitle:"Click to toggle stylist leave status",lateShow:"▼ Show Late Hours (8:00 PM – 3:00 AM)",lateHide:"▲ Hide Late Hours (8:00 PM – 3:00 AM)",
+  placeholder:"Tap to type",addTitle:"Add Stylist",editTitle:"Edit Stylist",editDesc:"Set the stylist name and personal PIN.",stylistName:"Stylist Name",pinLabel:"4-digit PIN",namePlaceholder:"e.g. Stylist name",pinPlaceholder:"Enter 4 digits",
+  saveStylist:"Save Stylist",cancel:"Cancel",confirmAction:"Confirm action",confirmProceed:"Confirm",leaveActionTitle:"Set stylist on leave",workActionTitle:"Restore working status",deleteActionTitle:"Delete stylist",saved:"Saved",pinUsed:"This PIN is already in use. Choose another.",nameUsed:"This stylist name already exists.",enterName:"Please enter a stylist name.",pinFormat:"PIN must contain 4 digits.",fixed:"Fixed admin",moveUp:"Move up",moveDown:"Move down",dragToReorder:"Drag to reorder",active:"Active",inactive:"Disabled",edit:"Edit",disable:"Disable",enable:"Enable",delete:"Delete",pinMeta:"PIN · ",fixedMeta:"Owner PIN managed by Admin",noPin:"PIN not set",walkIn:"Walk In (always last)",setPin:"Set PIN",changePin:"Change PIN",generalPinTitle:"Set General PIN",generalPinDesc:"General / Walk In has no default PIN. Gary or Marcus can set a shared PIN when needed.",generalPinLabel:"General PIN · 4 digits",savePin:"Save PIN",adminPinButton:"Admin PIN",adminPinTitle:"Change Owner PINs",adminPinDesc:"Existing PINs appear masked. Enter a new 4-digit PIN to replace one, or leave the field unchanged or empty to keep the current setting.",garyNewPin:"New Gary PIN",marcusNewPin:"New Marcus PIN",saveChanges:"Save Changes",pinSaved:"PIN updated",adminPinFormat:"Enter a valid 4-digit PIN.",deleteConfirm:"Delete {name}? This stylist will be removed from the appointment table.",
   leaveConfirm:"Set {name} to on leave? Existing appointments will be kept.",workConfirm:"Restore {name} to normal working status?",wrongPin:"Incorrect or inactive PIN. Please try again.",footer:"PISCES HAIR STUDIO · ALL RIGHTS RESERVED"
  },
  ms:{
   loginTitle:"Masukkan PIN",loginCopy:"Masukkan PIN untuk mengakses sistem janji temu",logout:"Log keluar",clear:"Kosongkan",adminTag:"Pentadbir",
-  stylistManagerTitle:"Urus Jurugaya",stylistManagerDesc:"Lihat semua jurugaya dan urus nama serta PIN peribadi.",stylistManagerNote:"PIN Gary dan Marcus hanya boleh diubah melalui PIN Admin. Tetapkan PIN General untuk Walk In di sini. Jurugaya lain menggunakan PIN 4 digit masing-masing.",addStylist:"＋ Tambah Jurugaya",close:"Tutup",
+  stylistManagerTitle:"Urus Jurugaya",stylistManagerDesc:"Lihat semua jurugaya dan urus nama serta PIN peribadi.",stylistManagerNote:"PIN Gary dan Marcus diurus oleh Admin. Gary dan Marcus boleh mengurus PIN jurugaya lain serta General / Walk In. Semua PIN mestilah unik.",addStylist:"＋ Tambah Jurugaya",close:"Tutup",
   eyebrow:"PISCES · OPERASI HARIAN",pageTitle:"Jadual Janji Temu",pageSubtitle:"Urus janji temu harian · Pilih ruang untuk memasukkan janji temu",
   manageStylist:"Urus Jurugaya",today:"Hari Ini",previousDay:"Hari Sebelumnya",nextDay:"Hari Berikutnya",normal:"Beroperasi",leaveLegend:"Cuti (tekan nama jurugaya untuk menukar status)",calendarAppointment:"Janji Temu",calendarLeave:"Cuti Jurugaya",calendarToday:"Hari Ini",calendarClose:"Tutup",
-  time:"Masa",leave:"CUTI",leaveHeaderTitle:"Tekan untuk menukar status cuti jurugaya",lateShow:"▼ Tunjuk Waktu Lewat (8:00 PM – 3:00 AM)",lateHide:"▲ Sembunyi Waktu Lewat (8:00 PM – 3:00 AM)",
-  placeholder:"Tekan untuk menaip",addTitle:"Tambah Jurugaya",editTitle:"Edit Jurugaya",editDesc:"Tetapkan nama jurugaya dan PIN peribadi.",stylistName:"Nama Jurugaya",pinLabel:"PIN 4 digit",namePlaceholder:"Contoh: Elvin",pinPlaceholder:"Masukkan 4 digit",
-  saveStylist:"Simpan Jurugaya",cancel:"Batal",confirmAction:"Sahkan tindakan",confirmProceed:"Sahkan",leaveActionTitle:"Tetapkan cuti jurugaya",workActionTitle:"Pulihkan status bekerja",deleteActionTitle:"Padam jurugaya",saved:"Disimpan",firebaseConnecting:"Menyambung ke awan…",firebaseOffline:"Awan tidak tersedia. Data tempatan digunakan buat sementara.",pinUsed:"PIN ini telah digunakan. Sila pilih yang lain.",nameUsed:"Nama jurugaya ini sudah wujud.",enterName:"Sila masukkan nama jurugaya.",pinFormat:"PIN mesti mengandungi 4 digit.",fixed:"Pentadbir tetap",active:"Aktif",inactive:"Dinyahaktifkan",edit:"Edit",disable:"Nyahaktif",enable:"Aktifkan",delete:"Padam",pinMeta:"PIN · ",fixedMeta:"PIN pemilik diurus oleh Admin",noPin:"PIN belum ditetapkan",walkIn:"Walk In (sentiasa terakhir)",setPin:"Tetapkan PIN",changePin:"Ubah PIN",generalPinTitle:"Tetapkan PIN General",generalPinDesc:"Kakitangan junior berkongsi PIN ini dan semuanya log masuk sebagai Walk In.",generalPinLabel:"PIN General · 4 digit",savePin:"Simpan PIN",adminPinButton:"PIN Admin",adminPinTitle:"Ubah PIN Pemilik",adminPinDesc:"Masukkan PIN 4 digit baharu untuk Gary atau Marcus. Biarkan kosong untuk kekalkan PIN semasa.",garyNewPin:"PIN baharu Gary",marcusNewPin:"PIN baharu Marcus",saveChanges:"Simpan Perubahan",pinSaved:"PIN disimpan",adminPinFormat:"Masukkan PIN 4 digit yang sah.",deleteConfirm:"Padam {name}? Jurugaya ini akan dikeluarkan daripada jadual janji temu.",
+  appointmentTextColor:"Warna teks janji temu",appointmentColorDefault:"Warna lalai",time:"Masa",leave:"CUTI",leaveHeaderTitle:"Tekan untuk menukar status cuti jurugaya",lateShow:"▼ Tunjuk Waktu Lewat (8:00 PM – 3:00 AM)",lateHide:"▲ Sembunyi Waktu Lewat (8:00 PM – 3:00 AM)",
+  placeholder:"Tekan untuk menaip",addTitle:"Tambah Jurugaya",editTitle:"Edit Jurugaya",editDesc:"Tetapkan nama jurugaya dan PIN peribadi.",stylistName:"Nama Jurugaya",pinLabel:"PIN 4 digit",namePlaceholder:"Contoh: Nama jurugaya",pinPlaceholder:"Masukkan 4 digit",
+  saveStylist:"Simpan Jurugaya",cancel:"Batal",confirmAction:"Sahkan tindakan",confirmProceed:"Sahkan",leaveActionTitle:"Tetapkan cuti jurugaya",workActionTitle:"Pulihkan status bekerja",deleteActionTitle:"Padam jurugaya",saved:"Disimpan",pinUsed:"PIN ini telah digunakan. Sila pilih yang lain.",nameUsed:"Nama jurugaya ini sudah wujud.",enterName:"Sila masukkan nama jurugaya.",pinFormat:"PIN mesti mengandungi 4 digit.",fixed:"Pentadbir tetap",moveUp:"Naikkan",moveDown:"Turunkan",dragToReorder:"Seret untuk menyusun semula",active:"Aktif",inactive:"Dinyahaktifkan",edit:"Edit",disable:"Nyahaktif",enable:"Aktifkan",delete:"Padam",pinMeta:"PIN · ",fixedMeta:"PIN pemilik diurus oleh Admin",noPin:"PIN belum ditetapkan",walkIn:"Walk In (sentiasa terakhir)",setPin:"Tetapkan PIN",changePin:"Ubah PIN",generalPinTitle:"Tetapkan PIN General",generalPinDesc:"General / Walk In tiada PIN lalai. Gary atau Marcus boleh menetapkan PIN kongsi apabila diperlukan.",generalPinLabel:"PIN General · 4 digit",savePin:"Simpan PIN",adminPinButton:"PIN Admin",adminPinTitle:"Ubah PIN Pemilik",adminPinDesc:"PIN sedia ada dipaparkan secara bertopeng. Masukkan PIN 4 digit baharu untuk menggantikannya, atau biarkan medan seperti sedia ada atau kosong untuk mengekalkan tetapan semasa.",garyNewPin:"PIN baharu Gary",marcusNewPin:"PIN baharu Marcus",saveChanges:"Simpan Perubahan",pinSaved:"PIN dikemas kini",adminPinFormat:"Masukkan PIN 4 digit yang sah.",deleteConfirm:"Padam {name}? Jurugaya ini akan dikeluarkan daripada jadual janji temu.",
   leaveConfirm:"Tetapkan {name} sebagai CUTI? Janji temu sedia ada akan dikekalkan.",workConfirm:"Pulihkan {name} kepada status bekerja seperti biasa?",wrongPin:"PIN salah atau tidak aktif. Sila cuba lagi.",footer:"PISCES HAIR STUDIO · HAK CIPTA TERPELIHARA"
  }
 };
@@ -481,6 +528,10 @@ function applyLanguage(){
  document.getElementById("stylistNameInput").placeholder=trn.namePlaceholder;document.getElementById("stylistPinInput").placeholder=trn.pinPlaceholder;document.getElementById("generalPinInput").placeholder=trn.pinPlaceholder;document.getElementById("garyNewPinInput").placeholder=trn.pinPlaceholder;document.getElementById("marcusNewPinInput").placeholder=trn.pinPlaceholder;
  const lo=document.getElementById("legendOpen");if(lo)lo.innerHTML=`<i class="dot available"></i>${trn.normal}`;const ll=document.getElementById("legendLeave");if(ll)ll.innerHTML=`<i class="dot leave"></i>${trn.leaveLegend}`;
  set("calendarAppointmentLabel",trn.calendarAppointment);set("calendarLeaveLabel",trn.calendarLeave);set("calendarTodayBtn",trn.calendarToday);set("calendarCloseBtn",trn.calendarClose);
+ const colorButton=document.getElementById("appointmentColorBtn"),colorPopover=document.getElementById("appointmentColorPopover");
+ if(colorButton){colorButton.title=trn.appointmentTextColor;colorButton.setAttribute("aria-label",trn.appointmentTextColor)}
+ if(colorPopover)colorPopover.setAttribute("aria-label",trn.appointmentTextColor);
+ const defaultSwatch=document.querySelector('[data-appointment-color="default"]');if(defaultSwatch){defaultSwatch.title=trn.appointmentColorDefault;defaultSwatch.setAttribute("aria-label",trn.appointmentColorDefault)}
 }
 function localizedDay(date){
  return new Intl.DateTimeFormat(languageCode==="zh"?"zh-CN":languageCode==="ms"?"ms-MY":"en-US",{weekday:"long"}).format(date);
@@ -515,121 +566,255 @@ window.addEventListener("focus",syncSystemLanguage);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncSystemLanguage()});
 const DEFAULT_STAFFS=["Gary","Marcus","Walk In"];
 const ADMIN_PIN="0088";
-const OWNER_PIN_STORAGE_KEY="piscesPreviewOwnerPins";
-const WALK_IN_PIN_STORAGE_KEY="piscesPreviewWalkInPin";
 const MANAGERS=[
-  {name:"Gary",pin:"",role:"owner",active:true,fixed:true},
-  {name:"Marcus",pin:"",role:"owner",active:true,fixed:true}
-];
-const DEFAULT_PINS=[
-  ...MANAGERS,
+  {name:"Gary",pin:"",role:"owner",active:false,fixed:true},
+  {name:"Marcus",pin:"",role:"owner",active:false,fixed:true}
 ];
 const regularTimes=["11:00 AM","11:30 AM","12:00 PM","12:30 PM","1:00 PM","1:30 PM","2:00 PM","2:30 PM","3:00 PM","3:30 PM","4:00 PM","4:30 PM","5:00 PM","5:30 PM","6:00 PM","6:30 PM","7:00 PM","7:30 PM"];
 const lateTimes=["8:00 PM","8:30 PM","9:00 PM","9:30 PM","10:00 PM","10:30 PM","11:00 PM","11:30 PM","12:00 AM","12:30 AM","1:00 AM","1:30 AM","2:00 AM","2:30 AM","3:00 AM"];
-let pins=JSON.parse(localStorage.getItem("piscesPreviewPins")||"null")||DEFAULT_PINS.map(p=>({...p}));
-let staffs=JSON.parse(localStorage.getItem("piscesPreviewStaffs")||"null")||[...DEFAULT_STAFFS];
-let walkInPin=localStorage.getItem(WALK_IN_PIN_STORAGE_KEY)||"";
+let pins=MANAGERS.map(p=>({...p}));
+let staffs=[...DEFAULT_STAFFS];
+let walkInPin="";
 let currentUser=null,pinInput="",currentDate=localDateString(),showLateHours=false;
-let leaveStatusData={},appointments={},editingStylistName="";
+let leaveStatusData={},appointments={},appointmentColors={},editingStylistName="";
+let activeAppointmentKey="",activeAppointmentEditor=null;
+const APPOINTMENT_TEXT_COLORS=["#C43D3D","#C26A27","#8A7018","#37865A","#3478B9","#7956A8"];
+// Firebase Realtime Database state. Day records are cached in memory for rendering;
+// the database remains the source of truth across devices and page reloads.
+const previewDayData={};
+let firebaseApi=null,firebaseDb=null,firebaseReady=false,firebaseSettingsLoaded=false;
+let firebaseSettingsUnsubscribe=null,firebaseDayUnsubscribe=null,firebaseDayListenerDate="";
+let firebaseCalendarUnsubscribe=null,firebaseCalendarMonthKey="";
+let firebaseConnectionError=null;
 function normalizeName(value){return String(value||"").trim().toLowerCase()}
-function restoreOwnerPins(){
- try{const saved=JSON.parse(localStorage.getItem(OWNER_PIN_STORAGE_KEY)||"{}");MANAGERS.forEach(manager=>{const value=String(saved[manager.name]||"");if(/^\d{4}$/.test(value))manager.pin=value})}catch(error){console.warn("Owner PIN settings could not be read",error)}
-}
-function saveOwnerPins(){const values={};MANAGERS.forEach(manager=>values[manager.name]=manager.pin);localStorage.setItem(OWNER_PIN_STORAGE_KEY,JSON.stringify(values));cloudUpdateRoot({"settings/ownerPins":values})}
-function saveWalkInPin(){localStorage.setItem(WALK_IN_PIN_STORAGE_KEY,walkInPin);cloudUpdateRoot({"settings/walkInPin":walkInPin})}
-restoreOwnerPins();
 function normalizeStaffList(list){
  const result=[];
- (Array.isArray(list)?list:DEFAULT_STAFFS).forEach(value=>{const name=String(value||"").trim();if(!name||normalizeName(name)==="walk in")return;if(!result.some(x=>normalizeName(x)===normalizeName(name)))result.push(name)});
+ (Array.isArray(list)?list:DEFAULT_STAFFS).forEach(value=>{const name=String(value||"").trim(),normalized=normalizeName(name);if(!name||normalized==="walk in"||normalized==="general")return;if(!result.some(x=>normalizeName(x)===normalized))result.push(name)});
  return [...result,"Walk In"];
 }
-function migrateRoster(){
- // Keep the two owner PINs fixed, and reconcile names previously managed in separate V5 lists.
- MANAGERS.forEach(manager=>{
-   const found=pins.find(p=>normalizeName(p.name)===normalizeName(manager.name));
-   if(found){found.pin=manager.pin;found.role="owner";found.active=true;found.fixed=true}
-   else pins.push({...manager});
+// Centralized PIN uniqueness check. Empty PINs are intentionally ignored:
+// an unset owner PIN or Walk In PIN must never block a valid PIN assignment.
+function findPinConflict(code,{excludeName="",includeOwners=true,includeWalkIn=true,excludeWalkIn=false}={}){
+ const candidate=String(code??"").trim();
+ if(!candidate)return "";
+ if(candidate===ADMIN_PIN)return "Admin";
+ // Walk In is a single system account. When editing it, its own current PIN is not a conflict.
+ if(includeWalkIn&&!excludeWalkIn&&walkInPin&&candidate===walkInPin)return "Walk In";
+ if(includeOwners){
+   const manager=MANAGERS.find(person=>person.pin&&person.pin===candidate&&(!excludeName||normalizeName(person.name)!==normalizeName(excludeName)));
+   if(manager)return manager.name;
+ }
+ const person=pins.find(person=>{
+   if(!person.pin||person.pin!==candidate)return false;
+   if(!includeOwners&&person.role==="owner")return false;
+   if(excludeName&&normalizeName(person.name)===normalizeName(excludeName))return false;
+   return true;
  });
- // Convert legacy six-digit stylist PINs by keeping their first four digits.
- // Any collision after shortening is disabled so an administrator can assign a unique PIN.
- const managerCodes=MANAGERS.map(p=>p.pin);
- if(walkInPin&&(!/^\d{4}$/.test(walkInPin)||walkInPin===ADMIN_PIN||managerCodes.includes(walkInPin)))walkInPin="";
- const usedPins=new Set([...managerCodes,ADMIN_PIN,...(walkInPin?[walkInPin]:[])]);
- pins.filter(p=>p.role!=="owner").forEach(p=>{
-   let code=String(p.pin||"");
-   if(/^\d{6}$/.test(code))code=code.slice(0,4);
-   if(code&&!/^\d{4}$/.test(code)){p.pin="";p.active=false;return}
-   if(code&&usedPins.has(code)){p.pin="";p.active=false;return}
-   p.pin=code;
-   if(code)usedPins.add(code);
- });
- staffs=normalizeStaffList(staffs);
- pins.filter(p=>p.role!=="owner"&&p.name&&normalizeName(p.name)!=="walk in").forEach(p=>{
-   if(!staffs.some(name=>normalizeName(name)===normalizeName(p.name)))staffs.splice(staffs.length-1,0,p.name);
- });
- staffs.slice(0,-1).forEach(name=>{
-   if(!pins.some(p=>normalizeName(p.name)===normalizeName(name))){pins.push({name,pin:"",role:"staff",active:false})}
- });
- pins=pins.filter(p=>normalizeName(p.name)!=="walk in");
- staffs=normalizeStaffList(staffs);
- savePins();saveStaffs();saveWalkInPin();saveOwnerPins();
+ return person?.name||"";
 }
+function isPinInUse(code,options={}){return !!findPinConflict(code,options)}
 function localDateString(d=new Date()){return `${String(d.getFullYear()).padStart(4,"0")}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
-function storageKey(){return "piscesPreviewData_"+currentDate}
-function cloudUpdate(path,patch){
-  if(!firebaseSyncReady||applyingFirebaseSnapshot)return Promise.resolve();
-  return update(ref(firebaseDatabase,`${FIREBASE_DATA_ROOT}/${path}`),patch).catch(error=>{
-    console.error("Firebase update failed; local copy is retained.",path,error);
+function hasLateHourAppointments(){
+  return lateTimes.some(time=>{
+    const prefix=safe(time)+"_";
+    return Object.entries(appointments).some(([key,value])=>key.startsWith(prefix)&&String(value??"").replace(/\u200B/g,"").trim().length>0);
   });
 }
-function cloudUpdateRoot(patch){
-  if(!firebaseSyncReady||applyingFirebaseSnapshot)return Promise.resolve();
-  return update(ref(firebaseDatabase,FIREBASE_DATA_ROOT),patch).catch(error=>{
-    console.error("Firebase update failed; local copy is retained.",error);
+function subscribeFirebaseDay(date){
+  if(!firebaseReady||!firebaseApi||firebaseDayListenerDate===date)return;
+  if(typeof firebaseDayUnsubscribe==="function")firebaseDayUnsubscribe();
+  firebaseDayListenerDate=date;
+  const dayRef=firebaseApi.ref(firebaseDb,`piscesAppointment/days/${date}`);
+  firebaseDayUnsubscribe=firebaseApi.onValue(dayRef,snapshot=>{
+    const raw=snapshot.val()||{};
+    const record={appointments:raw.appointments||{},appointmentColors:raw.appointmentColors||{},leaves:raw.leaves||{}};
+    previewDayData[date]=record;
+    if(date!==currentDate)return;
+    const activeEditor=document.activeElement?.classList?.contains("appointment-editor")?document.activeElement:null;
+    const activeKey=activeEditor?.dataset.appointmentKey||"";
+    const activeValue=activeKey?activeEditor.innerText.replace(/\u200B/g,""):"";
+    appointments={...record.appointments};
+    appointmentColors={...record.appointmentColors};
+    leaveStatusData={...record.leaves};
+    if(activeKey)appointments[activeKey]=activeValue;
+    showLateHours=hasLateHourAppointments();
+    if(!activeEditor){renderTable();}
+    else updateAppointmentColorControl();
+    if(document.getElementById("calendarOverlay")?.classList.contains("open")&&!calendarMonthAnimating&&!calendarSwipeStart?.dragging)renderCalendar(false);
+  },error=>{
+    firebaseConnectionError=error;
+    console.error("Firebase day listener error:",error);
+    toast("Database connection error");
   });
 }
-function savePins(){localStorage.setItem("piscesPreviewPins",JSON.stringify(pins));cloudUpdateRoot({"settings/pins":pins})}
-function saveStaffs(){localStorage.setItem("piscesPreviewStaffs",JSON.stringify(staffs));cloudUpdateRoot({"settings/staffs":staffs})}
-migrateRoster();
-function loadDay(direction="none"){const x=JSON.parse(localStorage.getItem(storageKey())||"{}");appointments=x.appointments||{};leaveStatusData=x.leaves||{};renderTable(direction)}
-function saveDay(firebasePatch=null){
-  localStorage.setItem(storageKey(),JSON.stringify({appointments,leaves:leaveStatusData}));
-  if(firebasePatch&&Object.keys(firebasePatch).length)cloudUpdate(`days/${currentDate}`,firebasePatch);
+function loadDay(direction="none"){
+  const record=previewDayData[currentDate]||{};
+  appointments={...(record.appointments||{})};
+  appointmentColors={...(record.appointmentColors||{})};
+  leaveStatusData={...(record.leaves||{})};
+  showLateHours=hasLateHourAppointments();
+  renderTable(direction);
+  subscribeFirebaseDay(currentDate);
+}
+function saveDay(){
+  const previous=previewDayData[currentDate]||{appointments:{},appointmentColors:{},leaves:{}};
+  const next={appointments:{...appointments},appointmentColors:{...appointmentColors},leaves:{...leaveStatusData}};
+  const updates={};
+  ["appointments","appointmentColors","leaves"].forEach(section=>{
+    const before=previous[section]||{},after=next[section]||{};
+    new Set([...Object.keys(before),...Object.keys(after)]).forEach(key=>{
+      if(before[key]===after[key])return;
+      updates[`${section}/${key}`]=Object.prototype.hasOwnProperty.call(after,key)?after[key]:null;
+    });
+  });
+  previewDayData[currentDate]=next;
+  if(firebaseReady&&Object.keys(updates).length){
+    firebaseApi.update(firebaseApi.ref(firebaseDb,`piscesAppointment/days/${currentDate}`),updates)
+      .catch(error=>{firebaseConnectionError=error;console.error("Firebase day write error:",error);toast("Could not sync changes");});
+  }
+  if(document.getElementById("calendarOverlay")?.classList.contains("open"))renderCalendar();
   toast(trn.saved);
 }
 function toast(msg){const el=document.getElementById("saveToast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1400)}
 function safe(s){return s.replace(/[.#$[\]/]/g,"_")}
+function subscribeFirebaseCalendarMonth(year,month){
+  if(!firebaseReady||!firebaseApi)return;
+  const prefix=`${String(year).padStart(4,"0")}-${String(month+1).padStart(2,"0")}-`;
+  if(firebaseCalendarMonthKey===prefix)return;
+  if(typeof firebaseCalendarUnsubscribe==="function")firebaseCalendarUnsubscribe();
+  firebaseCalendarMonthKey=prefix;
+  const daysRef=firebaseApi.ref(firebaseDb,"piscesAppointment/days");
+  const monthQuery=firebaseApi.query(daysRef,firebaseApi.orderByKey(),firebaseApi.startAt(prefix),firebaseApi.endAt(prefix+"\uf8ff"));
+  firebaseCalendarUnsubscribe=firebaseApi.onValue(monthQuery,snapshot=>{
+    const records=snapshot.val()||{};
+    Object.keys(previewDayData).filter(key=>key.startsWith(prefix)&&!(key in records)).forEach(key=>delete previewDayData[key]);
+    Object.entries(records).forEach(([date,raw])=>{
+      previewDayData[date]={appointments:raw?.appointments||{},appointmentColors:raw?.appointmentColors||{},leaves:raw?.leaves||{}};
+    });
+    if(document.getElementById("calendarOverlay")?.classList.contains("open")&&calendarViewDate.getFullYear()===year&&calendarViewDate.getMonth()===month&&!calendarMonthAnimating&&!calendarSwipeStart?.dragging)renderCalendar(false);
+  },error=>{console.error("Firebase calendar month listener error:",error)});
+}
+function serializeFirebaseSettings(){
+  return {
+    staffs:[...staffs],
+    pins:pins.map(person=>({name:person.name,pin:person.pin||"",role:person.role||"staff",active:!!person.active,fixed:!!person.fixed})),
+    walkInPin:walkInPin||""
+  };
+}
+function applyFirebaseSettings(data){
+  const incoming=Array.isArray(data?.pins)?data.pins:MANAGERS.map(person=>({...person}));
+  const normalized=incoming.filter(person=>person&&person.name).map(person=>({
+    name:String(person.name),pin:String(person.pin||""),role:person.role||"staff",active:!!person.active,fixed:!!person.fixed
+  }));
+  MANAGERS.forEach(manager=>{
+    const stored=normalized.find(person=>person.role==="owner"&&normalizeName(person.name)===normalizeName(manager.name));
+    manager.pin=stored?.pin||"";manager.active=!!stored?.active;
+    if(!normalized.some(person=>person.role==="owner"&&normalizeName(person.name)===normalizeName(manager.name)))normalized.unshift({...manager});
+  });
+  pins=normalized;
+  staffs=normalizeStaffList(Array.isArray(data?.staffs)?data.staffs:DEFAULT_STAFFS);
+  walkInPin=String(data?.walkInPin||"");
+}
+function persistFirebaseSettings(){
+  if(!firebaseReady)return Promise.resolve();
+  return firebaseApi.update(firebaseApi.ref(firebaseDb,"piscesAppointment/settings"),serializeFirebaseSettings())
+    .catch(error=>{firebaseConnectionError=error;console.error("Firebase settings write error:",error);toast("Could not sync settings");throw error;});
+}
+function initFirebaseSync(){
+  if(firebaseReady||!window.piscesFirebase)return;
+  firebaseApi=window.piscesFirebase;firebaseDb=firebaseApi.db;firebaseReady=true;
+  const settingsRef=firebaseApi.ref(firebaseDb,"piscesAppointment/settings");
+  firebaseSettingsUnsubscribe=firebaseApi.onValue(settingsRef,snapshot=>{
+    if(!snapshot.exists()){
+      const defaults=serializeFirebaseSettings();
+      applyFirebaseSettings(defaults);firebaseSettingsLoaded=true;
+      firebaseApi.set(settingsRef,defaults).catch(error=>{firebaseConnectionError=error;console.error("Firebase initial settings write error:",error);});
+      return;
+    }
+    const incoming=snapshot.val()||{},before=JSON.stringify(serializeFirebaseSettings());
+    applyFirebaseSettings(incoming);
+    const changed=before!==JSON.stringify(serializeFirebaseSettings());
+    firebaseSettingsLoaded=true;firebaseConnectionError=null;
+    if(changed&&currentUser){
+      renderTable();
+      if(document.getElementById("stylistManagerOverlay")?.classList.contains("open"))renderStylistList();
+    }
+    if(currentUser)subscribeFirebaseDay(currentDate);
+  },error=>{
+    firebaseConnectionError=error;firebaseSettingsLoaded=false;
+    console.error("Firebase settings listener error:",error);
+    const message=document.getElementById("loginError");if(message)message.textContent="Unable to connect to appointment database";
+  });
+}
+window.addEventListener("pisces-firebase-ready",initFirebaseSync);
+window.addEventListener("pisces-firebase-error",event=>{
+  firebaseConnectionError=event.detail||new Error("Firebase initialization failed");
+  const message=document.getElementById("loginError");if(message)message.textContent="Unable to connect to appointment database";
+});
+if(window.piscesFirebase)initFirebaseSync();
+function migrateFirebaseStylistData(oldName,newName){
+  if(!firebaseReady||!oldName||!newName||normalizeName(oldName)===normalizeName(newName))return Promise.resolve();
+  const oldKey=safe(oldName),newKey=safe(newName),suffix="_"+oldKey;
+  return firebaseApi.get(firebaseApi.ref(firebaseDb,"piscesAppointment/days")).then(snapshot=>{
+    const allDays=snapshot.val()||{},updates={};
+    Object.entries(allDays).forEach(([date,record])=>{
+      ["appointments","appointmentColors"].forEach(section=>{
+        const values=record?.[section]||{};
+        Object.keys(values).filter(key=>key.endsWith(suffix)).forEach(key=>{
+          const nextKey=key.slice(0,-suffix.length)+"_"+newKey;
+          if(!(nextKey in values))updates[`days/${date}/${section}/${nextKey}`]=values[key];
+          updates[`days/${date}/${section}/${key}`]=null;
+        });
+      });
+      const leaves=record?.leaves||{};
+      if(Object.prototype.hasOwnProperty.call(leaves,oldKey)){
+        if(!(newKey in leaves))updates[`days/${date}/leaves/${newKey}`]=leaves[oldKey];
+        updates[`days/${date}/leaves/${oldKey}`]=null;
+      }
+    });
+    if(Object.keys(updates).length)return firebaseApi.update(firebaseApi.ref(firebaseDb,"piscesAppointment"),updates);
+  }).catch(error=>{console.error("Firebase stylist data migration error:",error);toast("Stylist renamed, but some history could not sync");});
+}
 function login(pin){
-  if(!firebaseReady){document.getElementById("loginError").textContent=trn.firebaseConnecting;return}
+  if(!firebaseSettingsLoaded){const error=document.getElementById("loginError");error.textContent="Connecting to appointment database. Please try again.";pinInput="";updatePinDots();return}
   const found=pin===ADMIN_PIN?{name:"Admin",pin:ADMIN_PIN,role:"pinadmin",active:true}:((walkInPin&&pin===walkInPin)?{name:"Walk In",pin:walkInPin,role:"general",active:true}:pins.find(p=>p.active&&p.pin===pin));
-  if(!found){document.getElementById("loginError").textContent=trn.wrongPin;pinInput="";updatePinDots();return}
-  currentUser=found;document.getElementById("loginScreen").classList.add("hidden");document.getElementById("appShell").classList.remove("hidden");
+  if(!found){const error=document.getElementById("loginError");error.textContent=trn.wrongPin;error.classList.remove("visible");void error.offsetWidth;error.classList.add("visible");pinInput="";updatePinDots();return}
+  const loginScreen=document.getElementById("loginScreen"),appShell=document.getElementById("appShell");
+  currentUser=found;appShell.classList.remove("hidden","screen-enter");void appShell.offsetWidth;appShell.classList.add("screen-enter");loginScreen.classList.add("hidden");
   document.getElementById("userName").textContent=found.name;document.getElementById("userAvatar").textContent=found.name.charAt(0).toUpperCase();
   const isOwner=found.role==="owner",isPinAdmin=found.role==="pinadmin";document.getElementById("editStaffBtn").classList.toggle("hidden",!isOwner);document.getElementById("adminPinBtn").classList.toggle("hidden",!isPinAdmin);
   document.getElementById("loginError").textContent="";currentDate=localDateString();updateDay();loadDay();
 }
-function logout(){currentUser=null;pinInput="";updatePinDots();document.getElementById("adminPinBtn").classList.add("hidden");document.getElementById("editStaffBtn").classList.remove("hidden");document.getElementById("appShell").classList.add("hidden");document.getElementById("loginScreen").classList.remove("hidden")}
+function logout(){currentUser=null;pinInput="";updatePinDots();document.getElementById("loginError").classList.remove("visible");document.getElementById("adminPinBtn").classList.add("hidden");document.getElementById("editStaffBtn").classList.remove("hidden");const appShell=document.getElementById("appShell"),loginScreen=document.getElementById("loginScreen");appShell.classList.add("hidden");appShell.classList.remove("screen-enter");loginScreen.classList.remove("hidden","screen-enter");void loginScreen.offsetWidth;loginScreen.classList.add("screen-enter")}
 function updatePinDots(){document.querySelectorAll(".pin-bullet").forEach((b,i)=>b.classList.toggle("filled",i<pinInput.length))}
 document.getElementById("keypad").addEventListener("click",e=>{
   const key=e.target.closest("[data-key]");if(!key)return;const v=key.dataset.key;
   if(v==="clear")pinInput="";else if(v==="back")pinInput=pinInput.slice(0,-1);else if(pinInput.length<4)pinInput+=v;
-  updatePinDots();document.getElementById("loginError").textContent="";
+  updatePinDots();document.getElementById("loginError").textContent="";document.getElementById("loginError").classList.remove("visible");
   if(pinInput.length===4)setTimeout(()=>login(pinInput),100);
 });
 document.addEventListener("keydown",e=>{
   if(!document.getElementById("loginScreen").classList.contains("hidden")){
     if(/^\d$/.test(e.key)&&pinInput.length<4)pinInput+=e.key;else if(e.key==="Backspace")pinInput=pinInput.slice(0,-1);
     else if(e.key==="Escape")pinInput="";
-    updatePinDots();if(pinInput.length===4)setTimeout(()=>login(pinInput),100);
+    updatePinDots();document.getElementById("loginError").textContent="";document.getElementById("loginError").classList.remove("visible");if(pinInput.length===4)setTimeout(()=>login(pinInput),100);
   }
 });
 function updateDay(){
  const d=new Date(currentDate+"T12:00:00"),locale=languageCode==="zh"?"zh-CN":languageCode==="ms"?"ms-MY":"en-US";
- document.getElementById("dateValue").textContent=new Intl.DateTimeFormat(locale,{year:"numeric",month:"short",day:"numeric"}).format(d);
- document.getElementById("dayOfWeek").textContent=localizedDay(d);
+ const dateValue=document.getElementById("dateValue"),dayOfWeek=document.getElementById("dayOfWeek");
+ const dateDisplayLocale=languageCode==="zh"?"zh-CN":languageCode==="ms"?"ms-MY":"en-GB";
+ dateValue.textContent=new Intl.DateTimeFormat(dateDisplayLocale,{year:"numeric",month:"short",day:"numeric"}).format(d);
+ dayOfWeek.textContent=localizedDay(d);
+ [dateValue,dayOfWeek].forEach(el=>{el.classList.remove("date-change");void el.offsetWidth;el.classList.add("date-change");el.addEventListener("animationend",()=>el.classList.remove("date-change"),{once:true})});
 }
 let calendarViewDate=new Date(currentDate+"T12:00:00");
 let calendarSelectableYears=[];
+let calendarSwipeStart=null;
+let calendarSwipeIgnoreClick=false;
+let calendarSwipeResetTimer=null;
+let calendarMonthMotionTimer=null;
+let calendarMonthAnimating=false;
 function calendarLocale(){return languageCode==="zh"?"zh-CN":languageCode==="ms"?"ms-MY":"en-US"}
 function calendarDate(year,month,day=1){
  const date=new Date(0);
@@ -639,22 +824,48 @@ function calendarDate(year,month,day=1){
 }
 function monthDateKey(year,month,day){return `${String(year).padStart(4,"0")}-${String(month+1).padStart(2,"0")}-${String(day).padStart(2,"0")}`}
 function getMonthRecordFlags(year,month){
- const prefix=`piscesPreviewData_${year}-${String(month+1).padStart(2,"0")}-`,records={};
- for(let i=0;i<localStorage.length;i++){
-  const key=localStorage.key(i);if(!key||!key.startsWith(prefix))continue;
-  const dateKey=key.slice("piscesPreviewData_".length);
-  try{
-   const data=JSON.parse(localStorage.getItem(key)||"{}");
-   const hasAppointment=Object.values(data.appointments||{}).some(value=>String(value||"").trim().length>0);
-   const hasLeave=Object.values(data.leaves||{}).some(Boolean);
-   if(hasAppointment||hasLeave)records[dateKey]={appointment:hasAppointment,leave:hasLeave};
-  }catch(error){console.warn("Skipped unreadable calendar date record",key)}
- }
+ const prefix=`${String(year).padStart(4,"0")}-${String(month+1).padStart(2,"0")}-`,records={};
+ Object.entries(previewDayData).forEach(([dateKey,data])=>{
+  if(!dateKey.startsWith(prefix))return;
+  const hasAppointment=Object.values(data.appointments||{}).some(value=>String(value||"").trim().length>0);
+  const hasLeave=Object.values(data.leaves||{}).some(Boolean);
+  if(hasAppointment||hasLeave)records[dateKey]={appointment:hasAppointment,leave:hasLeave};
+ });
  return records;
 }
-function renderCalendar(){
+function renderCalendarDaysGrid(daysGrid,viewDate,animateDays=false){
+ const year=viewDate.getFullYear(),month=viewDate.getMonth(),records=getMonthRecordFlags(year,month),today=localDateString();
+ daysGrid.innerHTML="";
+ const firstDay=calendarDate(year,month,1).getDay(),daysInMonth=calendarDate(year,month+1,0).getDate();
+ for(let i=0;i<firstDay;i++){const blank=document.createElement("div");blank.className="calendar-day other-month";blank.setAttribute("aria-hidden","true");daysGrid.appendChild(blank)}
+ for(let day=1;day<=daysInMonth;day++){
+  const dateKey=monthDateKey(year,month,day),flag=records[dateKey]||{},button=document.createElement("button");
+  button.type="button";button.className="calendar-day"+(dateKey===currentDate?" selected":"")+(dateKey===today?" today":"");button.dataset.date=dateKey;
+  button.setAttribute("aria-label",new Intl.DateTimeFormat(calendarLocale(),{dateStyle:"full"}).format(calendarDate(year,month,day))+(flag.appointment?`, ${trn.calendarAppointment}`:"")+(flag.leave?`, ${trn.calendarLeave}`:""));
+  if(animateDays){button.classList.add("is-entering");button.style.setProperty("--day-delay",Math.min(day*5,90)+"ms")}
+  const number=document.createElement("span");number.className="calendar-day-number";number.textContent=String(day);button.appendChild(number);
+  const dots=document.createElement("span");dots.className="calendar-day-dots";
+  if(flag.appointment){const dot=document.createElement("i");dot.className="calendar-day-dot appointment";dot.setAttribute("aria-hidden","true");dots.appendChild(dot)}
+  if(flag.leave){const dot=document.createElement("i");dot.className="calendar-day-dot leave";dot.setAttribute("aria-hidden","true");dots.appendChild(dot)}
+  button.appendChild(dots);daysGrid.appendChild(button);
+ }
+ const usedCells=firstDay+daysInMonth;const trailing=(7-usedCells%7)%7;
+ for(let i=0;i<trailing;i++){const blank=document.createElement("div");blank.className="calendar-day other-month";blank.setAttribute("aria-hidden","true");daysGrid.appendChild(blank)}
+}
+function setCalendarTrackToCenter(){
+ const track=document.getElementById("calendarDaysTrack");
+ track.classList.remove("is-dragging");
+ // Rebase the three-month track without animating the reset. The visible month
+ // is already centered after the swipe; only the underlying month panels change.
+ track.style.transition="none";
+ track.style.transform="translate3d(-33.333333%,0,0)";
+ document.getElementById("calendarDaysViewport").classList.remove("is-dragging");
+ void track.offsetWidth;
+ track.style.transition="";
+}
+function renderCalendar(animateCurrentDays=true){
  const locale=calendarLocale(),year=calendarViewDate.getFullYear(),month=calendarViewDate.getMonth();
- document.getElementById("calendarMonthTitle").textContent=new Intl.DateTimeFormat(locale,{month:"long"}).format(calendarViewDate);
+ const monthTitle=document.getElementById("calendarMonthTitle");monthTitle.textContent=new Intl.DateTimeFormat(locale,{month:"long"}).format(calendarViewDate);monthTitle.classList.remove("month-change");void monthTitle.offsetWidth;monthTitle.classList.add("month-change");monthTitle.addEventListener("animationend",()=>monthTitle.classList.remove("month-change"),{once:true});
  const yearInput=document.getElementById("calendarYearInput");
  const yearMenu=document.getElementById("calendarYearMenu");
  const deviceYear=new Date().getFullYear(),yearMin=Math.max(1,deviceYear-30),yearMax=2100;
@@ -669,32 +880,28 @@ function renderCalendar(){
  calendarSelectableYears.forEach(y=>{
   const option=document.createElement("button");option.type="button";option.className="calendar-year-option"+(y===year?" selected":"");option.dataset.year=String(y);option.setAttribute("role","option");option.setAttribute("aria-selected",y===year?"true":"false");option.textContent=String(y);yearMenu.appendChild(option);
  });
- const weekdays=document.getElementById("calendarWeekdays"),daysGrid=document.getElementById("calendarDays");
- weekdays.innerHTML="";daysGrid.innerHTML="";
+ const weekdays=document.getElementById("calendarWeekdays");
+ weekdays.innerHTML="";
  const baseSunday=new Date(2023,0,1,12);
  for(let i=0;i<7;i++){
   const wd=document.createElement("div");wd.className="calendar-weekday";
   const d=new Date(baseSunday);d.setDate(baseSunday.getDate()+i);
   wd.textContent=new Intl.DateTimeFormat(locale,{weekday:"short"}).format(d).replace(".","");weekdays.appendChild(wd);
  }
- const firstDay=calendarDate(year,month,1).getDay(),daysInMonth=calendarDate(year,month+1,0).getDate(),records=getMonthRecordFlags(year,month),today=localDateString();
- for(let i=0;i<firstDay;i++){const blank=document.createElement("div");blank.className="calendar-day other-month";blank.setAttribute("aria-hidden","true");daysGrid.appendChild(blank)}
- for(let day=1;day<=daysInMonth;day++){
-  const dateKey=monthDateKey(year,month,day),flag=records[dateKey]||{},button=document.createElement("button");
-  button.type="button";button.className="calendar-day"+(dateKey===currentDate?" selected":"")+(dateKey===today?" today":"");button.dataset.date=dateKey;
-  button.setAttribute("aria-label",new Intl.DateTimeFormat(locale,{dateStyle:"full"}).format(calendarDate(year,month,day))+(flag.appointment?`, ${trn.calendarAppointment}`:"")+(flag.leave?`, ${trn.calendarLeave}`:""));
-  const number=document.createElement("span");number.className="calendar-day-number";number.textContent=String(day);button.appendChild(number);
-  const dots=document.createElement("span");dots.className="calendar-day-dots";
-  if(flag.appointment){const dot=document.createElement("i");dot.className="calendar-day-dot appointment";dot.setAttribute("aria-hidden","true");dots.appendChild(dot)}
-  if(flag.leave){const dot=document.createElement("i");dot.className="calendar-day-dot leave";dot.setAttribute("aria-hidden","true");dots.appendChild(dot)}
-  button.appendChild(dots);daysGrid.appendChild(button);
- }
- const usedCells=firstDay+daysInMonth;const trailing=(7-usedCells%7)%7;
- for(let i=0;i<trailing;i++){const blank=document.createElement("div");blank.className="calendar-day other-month";blank.setAttribute("aria-hidden","true");daysGrid.appendChild(blank)}
+ const previousDate=calendarDate(year,month-1,1),nextDate=calendarDate(year,month+1,1);
+ const previousGrid=document.getElementById("calendarDaysPrevious"),daysGrid=document.getElementById("calendarDays"),nextGrid=document.getElementById("calendarDaysNext");
+ renderCalendarDaysGrid(previousGrid,previousDate,false);
+ renderCalendarDaysGrid(daysGrid,calendarViewDate,animateCurrentDays);
+ renderCalendarDaysGrid(nextGrid,nextDate,false);
+ previousGrid.setAttribute("aria-hidden","true");previousGrid.setAttribute("inert","");
+ daysGrid.removeAttribute("aria-hidden");daysGrid.removeAttribute("inert");
+ nextGrid.setAttribute("aria-hidden","true");nextGrid.setAttribute("inert","");
+ setCalendarTrackToCenter();
 }
 function openCalendar(){
  calendarViewDate=new Date(currentDate+"T12:00:00");renderCalendar();
  const overlay=document.getElementById("calendarOverlay");overlay.classList.add("open");overlay.setAttribute("aria-hidden","false");
+ subscribeFirebaseCalendarMonth(calendarViewDate.getFullYear(),calendarViewDate.getMonth());
  document.getElementById("datePicker").setAttribute("aria-expanded","true");
  document.getElementById("calendarCloseBtn").focus();
 }
@@ -702,18 +909,114 @@ function closeCalendar(){
  const overlay=document.getElementById("calendarOverlay");overlay.classList.remove("open");overlay.setAttribute("aria-hidden","true");
  document.getElementById("datePicker").setAttribute("aria-expanded","false");document.getElementById("datePicker").focus();
 }
-function shiftCalendarMonth(amount){
+function validCalendarMonthOffset(amount){
  const nextDate=calendarDate(calendarViewDate.getFullYear(),calendarViewDate.getMonth()+amount,1);
- if(nextDate.getFullYear()<1||nextDate.getFullYear()>9999)return;
- calendarViewDate=nextDate;renderCalendar();
+ return nextDate.getFullYear()>=1&&nextDate.getFullYear()<=9999?nextDate:null;
 }
+function finishCalendarTrackMotion(nextDate){
+ const track=document.getElementById("calendarDaysTrack");
+ let finished=false;
+ const finish=()=>{
+  if(finished)return;finished=true;
+  if(calendarMonthMotionTimer){clearTimeout(calendarMonthMotionTimer);calendarMonthMotionTimer=null}
+  track.removeEventListener("transitionend",onTransitionEnd);
+  calendarMonthAnimating=false;
+  calendarViewDate=nextDate;
+  // Do not fade/translate individual day cells after the month has already
+  // arrived on screen; that second entrance effect feels like a small bounce.
+  renderCalendar(false);
+  subscribeFirebaseCalendarMonth(calendarViewDate.getFullYear(),calendarViewDate.getMonth());
+ };
+ const onTransitionEnd=event=>{if(event.target===track&&event.propertyName==="transform")finish()};
+ track.addEventListener("transitionend",onTransitionEnd);
+ calendarMonthMotionTimer=setTimeout(finish,380);
+}
+function animateCalendarTrackTo(amount,nextDate){
+ const track=document.getElementById("calendarDaysTrack");
+ calendarMonthAnimating=true;
+ track.classList.remove("is-dragging");document.getElementById("calendarDaysViewport").classList.remove("is-dragging");
+ track.style.transition="transform .28s cubic-bezier(.22,.75,.25,1)";
+ void track.offsetWidth;
+ track.style.transform=amount<0?"translate3d(0,0,0)":"translate3d(-66.666667%,0,0)";
+ finishCalendarTrackMotion(nextDate);
+}
+function shiftCalendarMonth(amount,animate=false){
+ if(calendarMonthAnimating)return;
+ const nextDate=validCalendarMonthOffset(amount);if(!nextDate)return;
+ if(!animate){calendarViewDate=nextDate;renderCalendar();subscribeFirebaseCalendarMonth(calendarViewDate.getFullYear(),calendarViewDate.getMonth());return}
+ animateCalendarTrackTo(amount,nextDate);
+}
+function setCalendarClickSuppression(){
+ calendarSwipeIgnoreClick=true;
+ if(calendarSwipeResetTimer)clearTimeout(calendarSwipeResetTimer);
+ calendarSwipeResetTimer=setTimeout(()=>{calendarSwipeIgnoreClick=false;calendarSwipeResetTimer=null},550);
+}
+function settleCalendarSwipe(amount){
+ const nextDate=validCalendarMonthOffset(amount);
+ if(nextDate){animateCalendarTrackTo(amount,nextDate);return}
+ const track=document.getElementById("calendarDaysTrack");
+ track.classList.remove("is-dragging");document.getElementById("calendarDaysViewport").classList.remove("is-dragging");
+ track.style.transition="transform .24s cubic-bezier(.22,.75,.25,1)";void track.offsetWidth;track.style.transform="translate3d(-33.333333%,0,0)";
+}
+function handleCalendarSwipeEnd(event){
+ if(!calendarSwipeStart||event.pointerId!==calendarSwipeStart.pointerId)return;
+ const start=calendarSwipeStart;calendarSwipeStart=null;
+ if(!start.dragging)return;
+ const dx=event.clientX-start.x,width=document.getElementById("calendarDaysViewport").clientWidth;
+ const commitDistance=Math.max(54,width*.19),fastEnough=Math.abs(dx)>24&&Math.abs(start.velocity||0)>.48;
+ setCalendarClickSuppression();
+ if(Math.abs(dx)>=commitDistance||fastEnough)settleCalendarSwipe(dx>0?-1:1);
+ else{
+  const track=document.getElementById("calendarDaysTrack");track.classList.remove("is-dragging");document.getElementById("calendarDaysViewport").classList.remove("is-dragging");
+  track.style.transition="transform .24s cubic-bezier(.22,.75,.25,1)";void track.offsetWidth;track.style.transform="translate3d(-33.333333%,0,0)";
+ }
+}
+const calendarContent=document.querySelector(".calendar-content");
+const calendarDaysViewport=document.getElementById("calendarDaysViewport");
+const calendarDaysTrack=document.getElementById("calendarDaysTrack");
+calendarContent.addEventListener("pointerdown",event=>{
+ if(!event.isPrimary||event.pointerType==="mouse"||calendarMonthAnimating)return;
+ calendarSwipeStart={x:event.clientX,y:event.clientY,lastX:event.clientX,lastTime:event.timeStamp,velocity:0,pointerId:event.pointerId,dragging:false,cancelled:false};
+});
+document.addEventListener("pointermove",event=>{
+ const start=calendarSwipeStart;if(!start||event.pointerId!==start.pointerId||start.cancelled||calendarMonthAnimating)return;
+ const dx=event.clientX-start.x,dy=event.clientY-start.y;
+ if(!start.dragging){
+  if(Math.abs(dx)<8&&Math.abs(dy)<8)return;
+  if(Math.abs(dy)>Math.abs(dx)*1.15){start.cancelled=true;return}
+  if(Math.abs(dx)<Math.abs(dy)*1.15)return;
+  start.dragging=true;calendarDaysTrack.classList.add("is-dragging");calendarDaysViewport.classList.add("is-dragging");
+ }
+ event.preventDefault();
+ const width=Math.max(1,calendarDaysViewport.clientWidth),direction=dx>0?-1:1,canMove=!!validCalendarMonthOffset(direction);
+ const bounded=Math.max(-width,Math.min(width,dx));
+ const distance=canMove?bounded:bounded*.22;
+ calendarDaysTrack.style.transform=`translate3d(calc(-33.333333% + ${distance}px),0,0)`;
+ const elapsed=Math.max(1,event.timeStamp-start.lastTime);start.velocity=(event.clientX-start.lastX)/elapsed;
+ start.lastX=event.clientX;start.lastTime=event.timeStamp;
+});
+document.addEventListener("pointerup",handleCalendarSwipeEnd);
+document.addEventListener("pointercancel",event=>{
+ if(!calendarSwipeStart||event.pointerId!==calendarSwipeStart.pointerId)return;
+ const wasDragging=calendarSwipeStart.dragging;calendarSwipeStart=null;
+ if(wasDragging){
+  const track=document.getElementById("calendarDaysTrack");track.classList.remove("is-dragging");calendarDaysViewport.classList.remove("is-dragging");
+  track.style.transition="transform .24s cubic-bezier(.22,.75,.25,1)";void track.offsetWidth;track.style.transform="translate3d(-33.333333%,0,0)";
+ }
+});
+calendarContent.addEventListener("click",event=>{
+ if(!calendarSwipeIgnoreClick)return;
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+ calendarSwipeIgnoreClick=false;
+ if(calendarSwipeResetTimer){clearTimeout(calendarSwipeResetTimer);calendarSwipeResetTimer=null}
+},true);
 function chooseCalendarDate(dateKey){currentDate=dateKey;showLateHours=false;updateDay();loadDay();closeCalendar()}
 document.getElementById("datePicker").addEventListener("click",openCalendar);
-document.getElementById("calendarPrevMonth").addEventListener("click",()=>shiftCalendarMonth(-1));
-document.getElementById("calendarNextMonth").addEventListener("click",()=>shiftCalendarMonth(1));
+document.getElementById("calendarPrevMonth").addEventListener("click",()=>shiftCalendarMonth(-1,true));
+document.getElementById("calendarNextMonth").addEventListener("click",()=>shiftCalendarMonth(1,true));
 function closeCalendarYearMenu(){
  const combo=document.getElementById("calendarYearCombo"),menu=document.getElementById("calendarYearMenu"),input=document.getElementById("calendarYearInput");
- menu.classList.remove("open");input.setAttribute("aria-expanded","false");
+ menu.classList.remove("open");combo.classList.remove("menu-open");input.setAttribute("aria-expanded","false");
 }
 function renderCalendarYearMenu(filterText=""){
  const menu=document.getElementById("calendarYearMenu"),query=String(filterText||"").trim();
@@ -729,7 +1032,7 @@ function renderCalendarYearMenu(filterText=""){
 function openCalendarYearMenu(showAll=true){
  const input=document.getElementById("calendarYearInput"),menu=document.getElementById("calendarYearMenu");
  renderCalendarYearMenu(showAll?"":input.value);
- menu.classList.add("open");input.setAttribute("aria-expanded","true");
+ menu.classList.add("open");document.getElementById("calendarYearCombo").classList.add("menu-open");input.setAttribute("aria-expanded","true");
  const selected=menu.querySelector(".selected");
  if(showAll&&selected)menu.scrollTop=Math.max(0,selected.offsetTop-menu.offsetTop-75);
 }
@@ -803,19 +1106,64 @@ function toggleLeave(staff){
   const key=safe(staff),next=!leaveStatusData[key];
   const title=next?trn.leaveActionTitle:trn.workActionTitle;
   const message=(next?trn.leaveConfirm:trn.workConfirm).replace("{name}",staff);
-  showActionConfirmation(title,message,()=>{leaveStatusData[key]=next;saveDay({["leaves/"+key]:next});renderTable()});
+  showActionConfirmation(title,message,()=>{leaveStatusData[key]=next;saveDay();renderTable()});
 }
-function toggleLate(){showLateHours=!showLateHours;document.querySelectorAll(".late-row").forEach((r,i)=>{if(showLateHours){r.style.display="table-row";r.classList.remove("row-reveal");r.style.animationDelay=Math.min(i*12,120)+"ms";void r.offsetWidth;r.classList.add("row-reveal")}else{r.style.display="none";r.classList.remove("row-reveal");r.style.animationDelay=""}});const b=document.getElementById("toggleLateBtn");if(b)b.textContent=showLateHours?trn.lateHide:trn.lateShow}
+function toggleLate(){
+  showLateHours=!showLateHours;
+  document.querySelectorAll(".late-row").forEach((r,i)=>{
+    r.classList.remove("row-reveal","row-collapse");
+    if(showLateHours){
+      r.style.display="table-row";r.style.animationDelay=Math.min(i*8,96)+"ms";void r.offsetWidth;r.classList.add("row-reveal");
+    }else{
+      r.style.animationDelay="";r.classList.add("row-collapse");
+      r.addEventListener("animationend",()=>{if(!showLateHours){r.style.display="none";r.classList.remove("row-collapse")}}, {once:true});
+    }
+  });
+  const b=document.getElementById("toggleLateBtn");if(b)b.textContent=showLateHours?trn.lateHide:trn.lateShow;
+}
+function updateAppointmentColorControl(){
+ const toolbar=document.querySelector(".toolbar"),button=document.getElementById("appointmentColorBtn"),indicator=document.getElementById("appointmentColorIndicator");
+ const active=!!activeAppointmentKey;
+ toolbar?.classList.toggle("has-active-appointment",active);
+ if(button)button.disabled=!active;
+ const color=active?(appointmentColors[activeAppointmentKey]||""):"";
+ if(indicator)indicator.style.background=color||"#343B45";
+ document.querySelectorAll(".appointment-color-swatch").forEach(swatch=>{
+  const value=swatch.dataset.appointmentColor;
+  swatch.setAttribute("aria-pressed",value===(color||"default")?"true":"false");
+ });
+}
+function closeAppointmentColorPopover(){document.getElementById("appointmentColorPopover")?.classList.remove("open")}
+function setActiveAppointmentColor(value){
+ if(!activeAppointmentKey)return;
+ if(value==="default")delete appointmentColors[activeAppointmentKey];
+ else if(APPOINTMENT_TEXT_COLORS.includes(value))appointmentColors[activeAppointmentKey]=value;
+ else return;
+ if(activeAppointmentEditor&&activeAppointmentEditor.isConnected)activeAppointmentEditor.style.color=appointmentColors[activeAppointmentKey]||"var(--ink)";
+ const cell=activeAppointmentEditor?.closest("td.appointment-cell");if(cell)cell.style.color=appointmentColors[activeAppointmentKey]||"";
+ saveDay();updateAppointmentColorControl();closeAppointmentColorPopover();
+}
+document.getElementById("appointmentColorBtn").addEventListener("click",()=>{
+ if(!activeAppointmentKey)return;
+ const popover=document.getElementById("appointmentColorPopover");
+ popover.classList.toggle("open");updateAppointmentColorControl();
+});
+document.querySelectorAll(".appointment-color-swatch").forEach(swatch=>swatch.addEventListener("click",()=>setActiveAppointmentColor(swatch.dataset.appointmentColor)));
+document.addEventListener("pointerdown",event=>{
+ if(!event.target.closest("#appointmentColorWrap"))closeAppointmentColorPopover();
+});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")closeAppointmentColorPopover()});
 function createRow(time,isLate){
   const tr=document.createElement("tr");if(isLate)tr.className="late-row";const timeCell=document.createElement("td");timeCell.textContent=time;tr.appendChild(timeCell);
   staffs.forEach(stylist=>{
     const td=document.createElement("td"),key=safe(time)+"_"+safe(stylist),onLeave=!!leaveStatusData[safe(stylist)];
-    if(onLeave){td.textContent=appointments[key]||"";td.className="leave-cell"}
+    if(onLeave){td.textContent=appointments[key]||"";td.className="leave-cell";if(appointmentColors[key])td.style.color=appointmentColors[key]}
     else{
       td.className="appointment-cell";
       const editorWrap=document.createElement("div");editorWrap.className="appointment-editor-wrap";
-      const editor=document.createElement("div");editor.className="appointment-editor";editor.contentEditable="true";editor.spellcheck=false;editor.setAttribute("role","textbox");editor.setAttribute("aria-multiline","true");editor.setAttribute("data-placeholder",trn.placeholder);editor.textContent=appointments[key]||"";
+      const editor=document.createElement("div");editor.className="appointment-editor";editor.contentEditable="true";editor.spellcheck=false;editor.setAttribute("role","textbox");editor.setAttribute("aria-multiline","true");editor.setAttribute("data-placeholder",trn.placeholder);editor.dataset.appointmentKey=key;editor.textContent=appointments[key]||"";editor.style.color=appointmentColors[key]||"var(--ink)";
       editor.addEventListener("focus",()=>{
+        activeAppointmentKey=key;activeAppointmentEditor=editor;updateAppointmentColorControl();
         // A zero-width anchor creates a centered line for the empty-cell insertion caret.
         if(editor.textContent===""){
           editor.replaceChildren(document.createTextNode("\u200B"));
@@ -829,8 +1177,7 @@ function createRow(time,isLate){
       editor.addEventListener("blur",()=>{
         const value=editor.innerText.replace(/\u200B/g,"").trim();
         if(value)appointments[key]=value;else delete appointments[key];
-        saveDay({["appointments/"+key]:value||null});
-        if(pendingFirebaseDayRender){pendingFirebaseDayRender=false;renderTable()}
+        saveDay();
       });
       editorWrap.appendChild(editor);td.appendChild(editorWrap);
     }
@@ -838,6 +1185,7 @@ function createRow(time,isLate){
   });return tr;
 }
 function renderTable(direction="none"){
+  activeAppointmentKey="";activeAppointmentEditor=null;closeAppointmentColorPopover();updateAppointmentColorControl();
   const head=document.getElementById("tableHead"),body=document.getElementById("tableBody"),cols=document.getElementById("tableCols");
   head.innerHTML="";body.innerHTML="";cols.innerHTML="";
   const timeCol=document.createElement("col");timeCol.className="time-col";cols.appendChild(timeCol);
@@ -874,25 +1222,106 @@ function stylistEntries(){
   const workers=staffs.filter(name=>normalizeName(name)!=="walk in"&&!pins.some(p=>p.role==="owner"&&normalizeName(p.name)===normalizeName(name))).map(name=>pins.find(p=>normalizeName(p.name)===normalizeName(name))||{name,pin:"",role:"staff",active:false});
   return [...owners,...workers,{name:"Walk In",system:true,fixed:true,pin:walkInPin,active:!!walkInPin}];
 }
+function movableStylistNames(){
+  return staffs.filter(name=>normalizeName(name)!=="walk in"&&!MANAGERS.some(owner=>normalizeName(owner.name)===normalizeName(name)));
+}
+function applyStylistOrder(names){
+  const owners=MANAGERS.map(owner=>owner.name);
+  staffs=normalizeStaffList([...owners,...names]);
+  persistFirebaseSettings();
+  // Refresh both surfaces from the same in-memory roster order.
+  renderTable();
+  renderStylistList();
+  toast(trn.saved);
+}
+function moveStylist(name,direction){
+  const names=movableStylistNames(),index=names.findIndex(value=>normalizeName(value)===normalizeName(name));
+  const target=index+direction;
+  if(index<0||target<0||target>=names.length)return;
+  [names[index],names[target]]=[names[target],names[index]];
+  applyStylistOrder(names);
+}
+function moveStylistTo(sourceName,targetName,afterTarget=false){
+  const names=movableStylistNames();
+  const sourceIndex=names.findIndex(value=>normalizeName(value)===normalizeName(sourceName));
+  const targetIndex=names.findIndex(value=>normalizeName(value)===normalizeName(targetName));
+  if(sourceIndex<0||targetIndex<0||sourceIndex===targetIndex)return;
+  const [moving]=names.splice(sourceIndex,1);
+  let insertAt=names.findIndex(value=>normalizeName(value)===normalizeName(targetName));
+  if(insertAt<0)return;
+  if(afterTarget)insertAt++;
+  names.splice(insertAt,0,moving);
+  applyStylistOrder(names);
+}
 function renderStylistList(){
-  const list=document.getElementById("stylistList");list.innerHTML="";
+  const list=document.getElementById("stylistList");
+  const previousRects=new Map(),previousStates=new Map();
+  list.querySelectorAll(".pin-row[data-stylist-key]").forEach(row=>{previousRects.set(row.dataset.stylistKey,row.getBoundingClientRect());previousStates.set(row.dataset.stylistKey,row.dataset.stylistState||"")});
+  list.innerHTML="";
+  const orderedWorkers=movableStylistNames();
   stylistEntries().forEach(p=>{
-    const row=document.createElement("div");row.className="pin-row"+(p.system?" walk-in-row":"");
+    const row=document.createElement("div");row.className="pin-row"+(p.system?" walk-in-row":"");row.dataset.stylistKey=normalizeName(p.name);row.dataset.stylistState=[p.role||"staff",!!p.pin,!!p.active,!!p.system].join(":");
+    const isMovable=!p.system&&p.role!=="owner"&&!p.fixed;
+    const orderIndex=isMovable?orderedWorkers.findIndex(name=>normalizeName(name)===normalizeName(p.name)):-1;
+    if(isMovable){
+      row.dataset.stylistOrderable="true";
+      row.addEventListener("dragover",event=>{if(!event.dataTransfer)return;event.preventDefault();event.dataTransfer.dropEffect="move";row.classList.add("drag-over")});
+      row.addEventListener("dragleave",()=>row.classList.remove("drag-over"));
+      row.addEventListener("drop",event=>{
+        event.preventDefault();row.classList.remove("drag-over");
+        const source=event.dataTransfer?.getData("text/plain");
+        if(!source)return;
+        const rect=row.getBoundingClientRect();
+        moveStylistTo(source,p.name,event.clientY>rect.top+rect.height/2);
+      });
+    }
     const person=document.createElement("div");person.className="pin-person";
     const av=document.createElement("div");av.className="pin-avatar";av.textContent=p.name.charAt(0).toUpperCase();
     const info=document.createElement("div");const nm=document.createElement("div");nm.className="pin-name";nm.textContent=p.name;
-    const meta=document.createElement("div");meta.className="pin-meta";meta.textContent=p.system?(p.pin?trn.pinMeta+p.pin.replace(/./g,"•"):trn.noPin):(p.role==="owner"?trn.fixedMeta:(p.pin?trn.pinMeta+p.pin.replace(/./g,"•"):trn.noPin));
+    const meta=document.createElement("div");meta.className="pin-meta";meta.textContent=p.system?(p.pin?trn.pinMeta+p.pin.replace(/./g,"•"):trn.noPin):(p.role==="owner"?(p.pin?trn.fixedMeta:trn.noPin):(p.pin?trn.pinMeta+p.pin.replace(/./g,"•"):trn.noPin));
     info.append(nm,meta);person.append(av,info);
     const actions=document.createElement("div");actions.className="pin-actions";
+    if(isMovable){
+      const order=document.createElement("div");order.className="stylist-order-controls";
+      const handle=document.createElement("span");handle.className="stylist-drag-handle";handle.textContent="⠿";handle.draggable=true;handle.title=trn.dragToReorder;handle.setAttribute("role","img");handle.setAttribute("aria-label",trn.dragToReorder);
+      handle.addEventListener("dragstart",event=>{event.dataTransfer?.setData("text/plain",p.name);if(event.dataTransfer)event.dataTransfer.effectAllowed="move";row.classList.add("dragging")});
+      handle.addEventListener("dragend",()=>document.querySelectorAll(".pin-row").forEach(item=>item.classList.remove("dragging","drag-over")));
+      const up=document.createElement("button");up.type="button";up.className="btn btn-small stylist-order-btn";up.textContent="↑";up.title=trn.moveUp;up.setAttribute("aria-label",trn.moveUp+" "+p.name);up.disabled=orderIndex<=0;up.onclick=()=>moveStylist(p.name,-1);
+      const down=document.createElement("button");down.type="button";down.className="btn btn-small stylist-order-btn";down.textContent="↓";down.title=trn.moveDown;down.setAttribute("aria-label",trn.moveDown+" "+p.name);down.disabled=orderIndex<0||orderIndex>=orderedWorkers.length-1;down.onclick=()=>moveStylist(p.name,1);
+      order.append(handle,up,down);actions.appendChild(order);
+    }
     if(p.system){const tag=document.createElement("span");tag.className="stylist-fixed";tag.textContent=trn.walkIn;actions.appendChild(tag);const set=document.createElement("button");set.className="btn btn-small";set.textContent=p.pin?trn.changePin:trn.setPin;set.onclick=openWalkInPinEditor;actions.appendChild(set)}
     else if(p.role==="owner"||p.fixed){const tag=document.createElement("span");tag.className="stylist-fixed";tag.textContent=trn.fixed;actions.appendChild(tag)}
     else{
       const status=document.createElement("span");status.className="pin-status"+(p.active?"":" off");status.textContent=p.pin?(p.active?trn.active:trn.inactive):trn.noPin;actions.appendChild(status);
       const edit=document.createElement("button");edit.className="btn btn-small";edit.textContent=trn.edit;edit.onclick=()=>openStylistEdit(p);actions.appendChild(edit);
-      const toggle=document.createElement("button");toggle.className="btn btn-small";toggle.textContent=p.active?trn.disable:trn.enable;toggle.disabled=!p.pin;toggle.onclick=()=>{p.active=!p.active;savePins();renderStylistList()};actions.appendChild(toggle);
+      const toggle=document.createElement("button");toggle.className="btn btn-small";toggle.textContent=p.active?trn.disable:trn.enable;toggle.disabled=!p.pin;toggle.onclick=()=>{p.active=!p.active;persistFirebaseSettings();renderStylistList()};actions.appendChild(toggle);
       const del=document.createElement("button");del.className="btn btn-small btn-danger";del.textContent=trn.delete;del.onclick=()=>deleteStylist(p);actions.appendChild(del);
     }
     row.append(person,actions);list.appendChild(row);
+  });
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  requestAnimationFrame(()=>{
+    list.querySelectorAll(".pin-row[data-stylist-key]").forEach((row,index)=>{
+      const key=row.dataset.stylistKey,previous=previousRects.get(key);
+      if(previous){
+        const next=row.getBoundingClientRect(),deltaY=previous.top-next.top;
+        if(Math.abs(deltaY)>1){
+          row.style.transition="none";row.style.transform=`translate3d(0,${deltaY}px,0)`;row.style.zIndex="2";void row.offsetWidth;
+          requestAnimationFrame(()=>{
+            row.style.transition="transform 260ms cubic-bezier(.2,.75,.25,1)";row.style.transform="";
+            const cleanup=()=>{row.style.transition="";row.style.transform="";row.style.zIndex=""};
+            row.addEventListener("transitionend",event=>{if(event.propertyName==="transform")cleanup()},{once:true});
+            setTimeout(cleanup,340);
+          });
+        }else if(previousStates.get(key)!==row.dataset.stylistState){
+          row.classList.add("row-update");row.addEventListener("animationend",()=>row.classList.remove("row-update"),{once:true});
+        }
+      }else{
+        row.style.setProperty("--row-delay",Math.min(index*16,96)+"ms");row.classList.add("row-enter");
+        row.addEventListener("animationend",()=>{row.classList.remove("row-enter");row.style.removeProperty("--row-delay")},{once:true});
+      }
+    });
   });
 }
 function openStylistManager(){
@@ -910,32 +1339,35 @@ function openStylistEdit(p=null){
 function migrateStylistData(oldName,newName){
   if(String(oldName).trim()===String(newName).trim())return;
   const oldKey=safe(oldName),newKey=safe(newName),suffix="_"+oldKey;
-  Object.keys(localStorage).filter(key=>key.startsWith("piscesPreviewData_")).forEach(key=>{
-    try{
-      const data=JSON.parse(localStorage.getItem(key)||"{}");let changed=false;const cloudPatch={};
-      if(data.appointments){Object.keys(data.appointments).filter(k=>k.endsWith(suffix)).forEach(k=>{
-        const nk=k.slice(0,-suffix.length)+"_"+newKey;
-        if(!(nk in data.appointments))data.appointments[nk]=data.appointments[k];
-        cloudPatch["appointments/"+nk]=data.appointments[nk];cloudPatch["appointments/"+k]=null;
-        delete data.appointments[k];changed=true;
-      })}
-      if(data.leaves&&oldKey in data.leaves){
-        if(!(newKey in data.leaves))data.leaves[newKey]=data.leaves[oldKey];
-        cloudPatch["leaves/"+newKey]=data.leaves[newKey];cloudPatch["leaves/"+oldKey]=null;
-        delete data.leaves[oldKey];changed=true;
-      }
-      if(changed){
-        localStorage.setItem(key,JSON.stringify(data));
-        const dateKey=key.slice("piscesPreviewData_".length);
-        cloudUpdate(`days/${dateKey}`,cloudPatch);
-      }
-    }catch(e){console.warn("Skipped an unreadable local preview day record",key)}
+  Object.values(previewDayData).forEach(data=>{
+    if(data.appointments){Object.keys(data.appointments).filter(k=>k.endsWith(suffix)).forEach(k=>{
+      const nk=k.slice(0,-suffix.length)+"_"+newKey;
+      if(!(nk in data.appointments))data.appointments[nk]=data.appointments[k];
+      delete data.appointments[k];
+    })}
+    if(data.appointmentColors){Object.keys(data.appointmentColors).filter(k=>k.endsWith(suffix)).forEach(k=>{
+      const nk=k.slice(0,-suffix.length)+"_"+newKey;
+      if(!(nk in data.appointmentColors))data.appointmentColors[nk]=data.appointmentColors[k];
+      delete data.appointmentColors[k];
+    })}
+    if(data.leaves&&oldKey in data.leaves){
+      if(!(newKey in data.leaves))data.leaves[newKey]=data.leaves[oldKey];
+      delete data.leaves[oldKey];
+    }
   });
 }
 function deleteStylist(p){
   showActionConfirmation(trn.deleteActionTitle,trn.deleteConfirm.replace("{name}",p.name),()=>{
-    pins=pins.filter(x=>x!==p);staffs=normalizeStaffList(staffs.filter(name=>normalizeName(name)!==normalizeName(p.name)));
-    savePins();saveStaffs();renderTable();renderStylistList();toast(trn.saved);
+    const removeStylist=()=>{
+      pins=pins.filter(x=>x!==p);staffs=normalizeStaffList(staffs.filter(name=>normalizeName(name)!==normalizeName(p.name)));
+      persistFirebaseSettings();
+      renderTable();renderStylistList();toast(trn.saved);
+    };
+    const row=[...document.querySelectorAll("#stylistList .pin-row[data-stylist-key]")].find(item=>item.dataset.stylistKey===normalizeName(p.name));
+    if(!row||window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches){removeStylist();return}
+    row.classList.add("row-exit");
+    let completed=false;const finish=()=>{if(completed)return;completed=true;removeStylist()};
+    row.addEventListener("animationend",finish,{once:true});setTimeout(finish,220);
   });
 }
 document.getElementById("editStaffBtn").onclick=openStylistManager;
@@ -943,11 +1375,12 @@ document.getElementById("addStylistBtn").onclick=()=>openStylistEdit();
 document.getElementById("saveStylistBtn").onclick=()=>{
   if(!currentUser||currentUser.role!=="owner")return;
   const name=document.getElementById("stylistNameInput").value.trim(),code=document.getElementById("stylistPinInput").value.trim(),err=document.getElementById("stylistEditError");
+  err.textContent="";
   const oldName=editingStylistName;
   if(!name){err.textContent=trn.enterName;return}
-  if(normalizeName(name)==="walk in"){err.textContent=trn.nameUsed;return}
+  if(normalizeName(name)==="walk in"||normalizeName(name)==="general"){err.textContent=trn.nameUsed;return}
   if(!/^\d{4}$/.test(code)){err.textContent=trn.pinFormat;return}
-  if(code===ADMIN_PIN||code===walkInPin||pins.some(p=>p.pin===code&&normalizeName(p.name)!==normalizeName(oldName))){err.textContent=trn.pinUsed;return}
+  if(isPinInUse(code,{excludeName:oldName})){err.textContent=trn.pinUsed;return}
   const duplicate=staffs.some(staff=>normalizeName(staff)!=="walk in"&&normalizeName(staff)!==normalizeName(oldName)&&normalizeName(staff)===normalizeName(name));
   if(duplicate||pins.some(p=>p.role==="owner"&&normalizeName(p.name)===normalizeName(name)&&normalizeName(p.name)!==normalizeName(oldName))){err.textContent=trn.nameUsed;return}
   if(oldName){
@@ -957,12 +1390,14 @@ document.getElementById("saveStylistBtn").onclick=()=>{
     p.name=name;p.pin=code;p.active=shouldRemainActive;p.role="staff";
     staffs=normalizeStaffList(staffs.map(staff=>normalizeName(staff)===normalizeName(oldName)?name:staff));
     migrateStylistData(oldName,name);
+    migrateFirebaseStylistData(oldName,name);
   }else{
     if(pins.some(p=>normalizeName(p.name)===normalizeName(name))){err.textContent=trn.nameUsed;return}
     pins.push({name,pin:code,role:"staff",active:true});
     staffs=normalizeStaffList([...staffs.filter(staff=>normalizeName(staff)!=="walk in"),name]);
   }
-  savePins();saveStaffs();loadDay();closeOverlay("stylistEditOverlay");renderStylistList();openOverlay("stylistManagerOverlay");toast(trn.saved);
+  persistFirebaseSettings();
+  loadDay();closeOverlay("stylistEditOverlay");renderStylistList();openOverlay("stylistManagerOverlay");toast(trn.saved);
 };
 
 function openWalkInPinEditor(){
@@ -971,174 +1406,74 @@ function openWalkInPinEditor(){
  document.getElementById("generalPinError").textContent="";
  closeOverlay("stylistManagerOverlay");openOverlay("walkInPinOverlay");
 }
-document.getElementById("generalPinInput").addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,4)});
+document.getElementById("generalPinInput").addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,4);document.getElementById("generalPinError").textContent=""});
 document.getElementById("saveGeneralPinBtn").onclick=()=>{
  if(!currentUser||currentUser.role!=="owner")return;
  const code=document.getElementById("generalPinInput").value.trim(),error=document.getElementById("generalPinError");
+ error.textContent="";
  if(!/^\d{4}$/.test(code)){error.textContent=trn.pinFormat;return}
- if(code===ADMIN_PIN||MANAGERS.some(manager=>manager.pin===code)||pins.some(p=>p.role!=="owner"&&p.pin===code)){error.textContent=trn.pinUsed;return}
- walkInPin=code;saveWalkInPin();closeOverlay("walkInPinOverlay");renderStylistList();openOverlay("stylistManagerOverlay");toast(trn.pinSaved);
+ // Ignore only Walk In's own current PIN; any other account conflict is still blocked and named.
+ const conflict=findPinConflict(code,{excludeWalkIn:true});
+ if(conflict){error.textContent=`${trn.pinUsed} (${conflict})`;return}
+ walkInPin=code;closeOverlay("walkInPinOverlay");renderStylistList();openOverlay("stylistManagerOverlay");toast(trn.pinSaved);
 };
 document.getElementById("adminPinBtn").onclick=()=>{
  if(!currentUser||currentUser.role!=="pinadmin")return;
- document.getElementById("garyNewPinInput").value="";
- document.getElementById("marcusNewPinInput").value="";
+ // Show a masked value only when that owner already has a PIN; leave unset owners empty.
+ document.getElementById("garyNewPinInput").value=MANAGERS.find(manager=>manager.name==="Gary")?.pin||"";
+ document.getElementById("marcusNewPinInput").value=MANAGERS.find(manager=>manager.name==="Marcus")?.pin||"";
  document.getElementById("adminPinError").textContent="";
  openOverlay("adminPinOverlay");
 };
-["garyNewPinInput","marcusNewPinInput"].forEach(id=>document.getElementById(id).addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,4)}));
+["garyNewPinInput","marcusNewPinInput"].forEach(id=>document.getElementById(id).addEventListener("input",event=>{event.target.value=event.target.value.replace(/\D/g,"").slice(0,4);document.getElementById("adminPinError").textContent=""}));
 document.getElementById("saveAdminPinsBtn").onclick=()=>{
  if(!currentUser||currentUser.role!=="pinadmin")return;
  const g=document.getElementById("garyNewPinInput").value.trim(),m=document.getElementById("marcusNewPinInput").value.trim(),error=document.getElementById("adminPinError");
+ error.textContent="";
  const currentGary=MANAGERS.find(x=>x.name==="Gary").pin,currentMarcus=MANAGERS.find(x=>x.name==="Marcus").pin;
  const nextGary=g||currentGary,nextMarcus=m||currentMarcus;
  if(!g&&!m){error.textContent=trn.adminPinFormat;return}
  if((g&&!/^\d{4}$/.test(g))||(m&&!/^\d{4}$/.test(m))){error.textContent=trn.pinFormat;return}
- if(nextGary===nextMarcus||nextGary===ADMIN_PIN||nextMarcus===ADMIN_PIN||nextGary===walkInPin||nextMarcus===walkInPin||pins.some(p=>p.role!=="owner"&&(p.pin===nextGary||p.pin===nextMarcus))){error.textContent=trn.pinUsed;return}
+ // Validate only assigned (non-empty) PINs. Blank fields mean "keep current PIN",
+ // and an owner with no PIN must not collide with an unset Walk In PIN.
+ const ownerCandidates=[nextGary,nextMarcus].filter(Boolean);
+ const duplicateOwnerPin=new Set(ownerCandidates).size!==ownerCandidates.length;
+ const conflictsWithOtherAccount=ownerCandidates.some(code=>isPinInUse(code,{includeOwners:false}));
+ if(duplicateOwnerPin||conflictsWithOtherAccount){error.textContent=trn.pinUsed;return}
  MANAGERS.find(x=>x.name==="Gary").pin=nextGary;
  MANAGERS.find(x=>x.name==="Marcus").pin=nextMarcus;
- pins.filter(p=>p.role==="owner").forEach(p=>{const manager=MANAGERS.find(x=>x.name===p.name);if(manager)p.pin=manager.pin});
- savePins();saveOwnerPins();
+ MANAGERS.forEach(manager=>{manager.active=!!manager.pin});
+ pins.filter(p=>p.role==="owner").forEach(p=>{const manager=MANAGERS.find(x=>x.name===p.name);if(manager){p.pin=manager.pin;p.active=!!manager.pin}});
  closeOverlay("adminPinOverlay");toast(trn.pinSaved);
 };
-document.getElementById("stylistPinInput").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4)});
+document.getElementById("stylistPinInput").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4);document.getElementById("stylistEditError").textContent=""});
+document.getElementById("stylistNameInput").addEventListener("input",()=>{document.getElementById("stylistEditError").textContent=""});
 
-// Firebase Realtime Database sync. Existing localStorage keys remain as the local cache.
-function readLocalFirebaseSettings(){
-  const ownerPins={};MANAGERS.forEach(manager=>ownerPins[manager.name]=manager.pin);
-  return {
-    pins:JSON.parse(localStorage.getItem("piscesPreviewPins")||"null")||pins,
-    staffs:JSON.parse(localStorage.getItem("piscesPreviewStaffs")||"null")||staffs,
-    walkInPin:localStorage.getItem(WALK_IN_PIN_STORAGE_KEY)||walkInPin||"",
-    ownerPins
+// Firebase Realtime Database is the persistent source of truth for this deployment.
+</script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getDatabase, ref, onValue, set, update, get, query, orderByKey, startAt, endAt } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC5Zf8ZuijiPBhHi7p3z_3KCE_TNgstEjo",
+    authDomain: "pisces-appointment-v2.firebaseapp.com",
+    databaseURL: "https://pisces-appointment-v2-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId: "pisces-appointment-v2",
+    storageBucket: "pisces-appointment-v2.firebasestorage.app",
+    messagingSenderId: "384073082207",
+    appId: "1:384073082207:web:987006920e50a6313a42ea"
   };
-}
-function readLocalFirebaseDays(){
-  const result={};
-  for(let i=0;i<localStorage.length;i++){
-    const key=localStorage.key(i);if(!key||!key.startsWith("piscesPreviewData_"))continue;
-    const dateKey=key.slice("piscesPreviewData_".length);
-    if(!/^\d{4}-\d{2}-\d{2}$/.test(dateKey))continue;
-    try{
-      const value=JSON.parse(localStorage.getItem(key)||"{}");
-      result[dateKey]={appointments:value.appointments||{},leaves:value.leaves||{}};
-    }catch(error){console.warn("Skipped an unreadable local day during Firebase migration",key,error)}
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    window.piscesFirebase = { db, ref, onValue, set, update, get, query, orderByKey, startAt, endAt };
+    window.dispatchEvent(new Event("pisces-firebase-ready"));
+  } catch (error) {
+    console.error("Firebase initialization failed:", error);
+    window.dispatchEvent(new CustomEvent("pisces-firebase-error", { detail: error }));
   }
-  return result;
-}
-function applyFirebaseSettings(settings){
-  if(!settings||typeof settings!=="object")return;
-  applyingFirebaseSnapshot=true;
-  try{
-    if(Array.isArray(settings.pins))pins=settings.pins.filter(p=>p&&typeof p==="object").map(p=>({...p}));
-    if(Array.isArray(settings.staffs))staffs=normalizeStaffList(settings.staffs);
-    if(typeof settings.walkInPin==="string")walkInPin=settings.walkInPin;
-    if(settings.ownerPins&&typeof settings.ownerPins==="object"){
-      MANAGERS.forEach(manager=>{const value=String(settings.ownerPins[manager.name]||"");if(/^\d{4}$/.test(value))manager.pin=value});
-    }else{
-      MANAGERS.forEach(manager=>{const owner=pins.find(p=>normalizeName(p.name)===normalizeName(manager.name));if(owner&&/^\d{4}$/.test(String(owner.pin||"")))manager.pin=owner.pin});
-    }
-    MANAGERS.forEach(manager=>{
-      let owner=pins.find(p=>normalizeName(p.name)===normalizeName(manager.name));
-      if(!owner){owner={...manager};pins.unshift(owner)}
-      owner.pin=manager.pin;owner.role="owner";owner.active=true;owner.fixed=true;
-    });
-    pins=pins.filter(p=>normalizeName(p.name)!=="walk in");
-    staffs=normalizeStaffList(staffs);
-    const ownerPins={};MANAGERS.forEach(manager=>ownerPins[manager.name]=manager.pin);
-    localStorage.setItem("piscesPreviewPins",JSON.stringify(pins));
-    localStorage.setItem("piscesPreviewStaffs",JSON.stringify(staffs));
-    localStorage.setItem(WALK_IN_PIN_STORAGE_KEY,walkInPin);
-    localStorage.setItem(OWNER_PIN_STORAGE_KEY,JSON.stringify(ownerPins));
-  }finally{applyingFirebaseSnapshot=false}
-  if(currentUser){
-    if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tableBody"))pendingFirebaseDayRender=true;
-    else renderTable();
-    if(document.getElementById("stylistManagerOverlay").classList.contains("open"))renderStylistList();
-  }
-}
-function applyFirebaseDays(days){
-  if(!days||typeof days!=="object")days={};
-  applyingFirebaseSnapshot=true;
-  let currentDayChanged=false;
-  try{
-    Object.entries(days).forEach(([dateKey,value])=>{
-      if(!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)||!value||typeof value!=="object")return;
-      const record={appointments:value.appointments||{},leaves:value.leaves||{}};
-      localStorage.setItem("piscesPreviewData_"+dateKey,JSON.stringify(record));
-      if(dateKey===currentDate){appointments=record.appointments;leaveStatusData=record.leaves;currentDayChanged=true}
-    });
-  }finally{applyingFirebaseSnapshot=false}
-  if(currentDayChanged&&currentUser){
-    if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#tableBody"))pendingFirebaseDayRender=true;
-    else renderTable();
-  }
-  if(document.getElementById("calendarOverlay").classList.contains("open"))renderCalendar();
-}
-async function bootstrapFirebaseData(){
-  const rootRef=ref(firebaseDatabase,FIREBASE_DATA_ROOT);
-  const localSettings=readLocalFirebaseSettings();
-  const localDays=readLocalFirebaseDays();
-  const firstSnapshot=await get(rootRef);
-  const remote=firstSnapshot.val()||{};
-  const patch={};
-  if(!remote.settings||typeof remote.settings!=="object")patch.settings=localSettings;
-  else{
-    Object.entries(localSettings).forEach(([key,value])=>{
-      if(Object.prototype.hasOwnProperty.call(remote.settings,key))return;
-      if(key==="ownerPins"&&Array.isArray(remote.settings.pins)){
-        const derived={...value};
-        remote.settings.pins.forEach(person=>{
-          if(person&&person.role==="owner"&&person.name&&/^\d{4}$/.test(String(person.pin||"")))derived[person.name]=String(person.pin);
-        });
-        patch["settings/ownerPins"]=derived;
-      }else patch["settings/"+key]=value;
-    });
-  }
-  const remoteDays=remote.days&&typeof remote.days==="object"?remote.days:{};
-  Object.entries(localDays).forEach(([dateKey,localRecord])=>{
-    const remoteRecord=remoteDays[dateKey];
-    if(!remoteRecord||typeof remoteRecord!=="object"){
-      patch["days/"+dateKey]=localRecord;
-      return;
-    }
-    ["appointments","leaves"].forEach(section=>{
-      const localSection=localRecord[section]||{};
-      const remoteSection=remoteRecord[section]&&typeof remoteRecord[section]==="object"?remoteRecord[section]:{};
-      Object.entries(localSection).forEach(([key,value])=>{
-        if(!Object.prototype.hasOwnProperty.call(remoteSection,key))patch[`days/${dateKey}/${section}/${key}`]=value;
-      });
-    });
-  });
-  if(Object.keys(patch).length)await update(rootRef,patch);
-  const finalSnapshot=await get(rootRef);
-  const finalData=finalSnapshot.val()||{};
-  applyFirebaseSettings(finalData.settings||localSettings);
-  applyFirebaseDays(finalData.days||{});
-  firebaseSyncReady=true;
-  onValue(ref(firebaseDatabase,FIREBASE_DATA_ROOT+"/settings"),snapshot=>{
-    if(snapshot.exists())applyFirebaseSettings(snapshot.val());
-  },error=>console.error("Firebase settings listener failed",error));
-  onValue(ref(firebaseDatabase,FIREBASE_DATA_ROOT+"/days"),snapshot=>{
-    applyFirebaseDays(snapshot.val()||{});
-  },error=>console.error("Firebase appointment listener failed",error));
-}
-async function initializeFirebaseCloudSync(){
-  if(firebaseInitialisationStarted)return;
-  firebaseInitialisationStarted=true;
-  try{
-    await bootstrapFirebaseData();
-    document.getElementById("loginError").textContent="";
-    console.info("Pisces Appointment connected to Firebase Realtime Database.");
-  }catch(error){
-    console.error("Firebase connection failed. The app will continue with its local data.",error);
-    document.getElementById("loginError").textContent=trn.firebaseOffline;
-  }finally{
-    firebaseReady=true;
-    if(pinInput.length===4)setTimeout(()=>login(pinInput),100);
-  }
-}
-initializeFirebaseCloudSync();
 </script>
 </body>
 </html>
