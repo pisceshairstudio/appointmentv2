@@ -9,7 +9,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="./pisces-icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./pisces-apple-touch-icon.png">
 <title>Pisces Appointment</title>
-<!-- Pisces Appointment v5.41 · Firebase Realtime Database · PIN Sync Fix · No Authentication -->
+<!-- Pisces Appointment v5.44 · Firebase Realtime Database · Global Appointment Search · Language Labels · No Authentication -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -268,6 +268,37 @@ thead th.stylist-head-cell{padding:0}
 @media(max-width:760px) and (max-height:650px){
  .main{padding-top:10px;padding-bottom:9px}.page-heading{margin-bottom:8px}h1{font-size:17px}.subheading{font-size:9px;margin-top:2px}.toolbar{min-height:66px;padding:7px 8px}.date-tools{top:auto}.legend{bottom:auto}
 }
+/* Global appointment search */
+.search-today-actions{display:contents}
+#searchBtn{order:0;display:inline-flex;align-items:center;gap:7px}
+#adminPinBtn,#editStaffBtn{order:1}
+#todayBtn{order:2}
+.search-button-icon{width:14px;height:14px;flex:0 0 14px}
+.search-modal{width:min(680px,100%);max-height:min(86vh,780px)}
+.search-modal-body{display:flex;flex-direction:column;gap:12px}
+.search-input-wrap{display:flex;align-items:center;gap:10px;padding:0 11px;border:1px solid var(--line-strong);border-radius:11px;background:#fff;transition:border-color .18s ease,box-shadow .18s ease}
+.search-input-wrap:focus-within{border-color:#8c98a7;box-shadow:0 0 0 3px #edf0f3}
+.search-input-wrap>svg{width:18px;height:18px;flex:0 0 18px;color:#7c8490}
+.search-input-wrap input{width:100%;min-width:0;height:44px;padding:0;border:0;outline:0;background:transparent;color:var(--ink);font-size:13px}
+.search-input-wrap input::-webkit-search-cancel-button{-webkit-appearance:none}
+.search-clear-btn{width:25px;height:25px;flex:0 0 25px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:#eef1f4;color:#69727e;font-size:11px}
+.search-clear-btn.hidden{display:none}
+.search-status{min-height:16px;color:var(--muted);font-size:10px;line-height:1.5}
+.search-results{display:flex;flex-direction:column;gap:8px;min-height:0}
+.search-result{display:flex;flex-direction:column;gap:6px;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);text-align:left;transition:border-color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease}
+.search-result:hover{border-color:#cbd2da;background:#fbfcfd;transform:translateY(-1px);box-shadow:0 4px 12px rgba(30,38,48,.05)}
+.search-result:active{transform:scale(.995)}
+.search-result-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#69727e;font-size:10px;font-weight:650}
+.search-result-stylist{padding:3px 7px;border-radius:20px;background:#f0f2f5;color:#525c68;white-space:nowrap}
+.search-result-preview{display:-webkit-box;overflow:hidden;color:#252a31;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.search-empty{padding:24px 12px;text-align:center;color:var(--muted);font-size:11px;line-height:1.6}
+td.search-target{background:#f2f5f8!important;box-shadow:inset 0 0 0 2px #8794a3!important;transition:background .18s ease,box-shadow .18s ease}
+@media(max-width:760px){
+ .search-today-actions{display:flex;align-self:flex-end;align-items:center;gap:6px;order:2}
+ .heading-actions{gap:6px}
+ .search-input-wrap input{height:42px;font-size:12px}
+ .search-result{padding:10px}
+}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
@@ -312,7 +343,7 @@ thead th.stylist-head-cell{padding:0}
   <main class="main">
     <div class="page-heading">
       <div><div class="eyebrow" id="eyebrow">PISCES · DAILY OPERATIONS</div><h1 id="pageTitle">Appointment Schedule</h1><div class="subheading" id="pageSubtitle">Manage daily appointments · Select a cell to enter an appointment</div></div>
-      <div class="heading-actions"><button class="btn hidden" id="adminPinBtn">Admin PIN</button><button class="btn" id="editStaffBtn">管理理发师</button><button class="btn btn-dark" id="todayBtn">回到今天</button></div>
+      <div class="heading-actions"><div class="search-today-actions"><button class="btn" id="searchBtn" type="button"><svg class="search-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg><span id="searchBtnLabel">Search</span></button><button class="btn btn-dark" id="todayBtn">回到今天</button></div><button class="btn hidden" id="adminPinBtn">Admin PIN</button><button class="btn" id="editStaffBtn">管理理发师</button></div>
     </div>
     <section class="panel">
       <div class="toolbar">
@@ -425,6 +456,25 @@ thead th.stylist-head-cell{padding:0}
   </section>
 </div>
 
+<div class="overlay" id="appointmentSearchOverlay" aria-hidden="true">
+  <section class="modal search-modal" role="dialog" aria-modal="true" aria-labelledby="appointmentSearchTitle">
+    <div class="modal-head">
+      <div><div class="modal-title" id="appointmentSearchTitle">Search appointments</div><div class="modal-desc" id="appointmentSearchDesc">Search all dates by customer name, phone, service, note or stylist.</div></div>
+      <button class="btn btn-quiet btn-small" type="button" data-close="appointmentSearchOverlay" aria-label="Close">✕</button>
+    </div>
+    <div class="modal-body search-modal-body">
+      <div class="search-input-wrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+        <input id="appointmentSearchInput" type="search" autocomplete="off" spellcheck="false" placeholder="Name, phone, service, note or stylist..." aria-label="Search appointments">
+        <button class="search-clear-btn hidden" id="appointmentSearchClear" type="button" aria-label="Clear search">✕</button>
+      </div>
+      <div class="search-status" id="appointmentSearchStatus" aria-live="polite">Loading appointment records...</div>
+      <div class="search-results" id="appointmentSearchResults"></div>
+    </div>
+    <div class="modal-foot"><button class="btn" type="button" data-close="appointmentSearchOverlay" id="appointmentSearchClose">Close</button></div>
+  </section>
+</div>
+
 <div class="overlay calendar-overlay" id="calendarOverlay" aria-hidden="true">
   <section class="calendar-modal" role="dialog" aria-modal="true" aria-labelledby="calendarMonthTitle">
     <div class="calendar-head">
@@ -487,16 +537,18 @@ setDocumentLanguage();
 const LANG = {
  zh:{
   loginTitle:"输入 PIN 码",loginCopy:"请输入 PIN 码以进入预约系统",logout:"退出",clear:"清除",adminTag:"管理员",
+  searchButton:"搜索",searchTitle:"搜索预约",searchDesc:"搜索所有日期的顾客姓名、电话号码、服务内容、备注或理发师。",searchPlaceholder:"姓名、电话号码、服务、备注或理发师…",searchLoading:"正在读取预约资料…",searchPrompt:"输入关键字即可搜索所有预约。",searchNoResults:"没有找到符合条件的预约。",searchLoadError:"无法读取预约资料，请检查数据库连接后重试。",searchMatches:"条符合的预约",searchOpenHint:"点击结果即可跳转到对应日期和预约。",searchClose:"关闭",
   stylistManagerTitle:"管理理发师",stylistManagerDesc:"查看所有理发师，并管理姓名和个人 PIN。",stylistManagerNote:"Gary 和 Marcus 的 PIN 由 Admin 管理。Gary 和 Marcus 可管理其他理发师及 General / Walk In 的 PIN。所有 PIN 必须保持唯一。",addStylist:"＋ 新增理发师",close:"关闭",
   eyebrow:"PISCES · 每日营运",pageTitle:"预约时间表",pageSubtitle:"管理每日预约 · 点击空格即可输入预约内容",
   manageStylist:"管理理发师",today:"回到今天",previousDay:"前一天",nextDay:"后一天",normal:"正常营业",leaveLegend:"休假（点击理发师名称切换）",calendarAppointment:"有预约",calendarLeave:"理发师休假",calendarToday:"今天",calendarClose:"关闭",
   appointmentTextColor:"预约字体颜色",appointmentColorDefault:"默认颜色",time:"时间",leave:"休假",leaveHeaderTitle:"点击切换理发师休假状态",lateShow:"▼ 展开晚间时段 (8:00 PM – 3:00 AM)",lateHide:"▲ 收起晚间时段 (8:00 PM – 3:00 AM)",
   placeholder:"点击输入",addTitle:"新增理发师",editTitle:"编辑理发师",editDesc:"设置理发师姓名和个人 PIN。",stylistName:"理发师姓名",pinLabel:"4 位数 PIN",namePlaceholder:"例如：理发师姓名",pinPlaceholder:"输入 4 位数字",
-  saveStylist:"保存理发师",cancel:"取消",confirmAction:"确认操作",confirmProceed:"确认",leaveActionTitle:"修改休假状态",workActionTitle:"恢复上班状态",deleteActionTitle:"删除理发师",saved:"已保存",pinUsed:"这个 PIN 已经被使用，请换一个",nameUsed:"这个理发师名字已经存在",enterName:"请填写理发师姓名",pinFormat:"PIN 必须为 4 位数字",fixed:"固定管理员",moveUp:"上移",moveDown:"下移",dragToReorder:"拖动以调整顺序",active:"启用中",inactive:"已停用",edit:"编辑",disable:"停用",enable:"启用",delete:"删除",pinMeta:"PIN · ",fixedMeta:"管理员 PIN 由 Admin 修改",noPin:"尚未设置 PIN",walkIn:"Walk In（固定在名单最后）",setPin:"设置 PIN",changePin:"修改 PIN",generalPinTitle:"设置 General PIN",generalPinDesc:"General / Walk In 默认没有 PIN。Gary 或 Marcus 可在需要时设置共用 PIN。",generalPinLabel:"General PIN · 4 位数字",savePin:"保存 PIN",adminPinButton:"Admin PIN",adminPinTitle:"修改管理员 PIN",adminPinDesc:"已设置的 PIN 会以遮罩显示。输入新的 4 位数字即可更改；保持原样或留空，则保留当前设置。",garyNewPin:"Gary 新 PIN",marcusNewPin:"Marcus 新 PIN",saveChanges:"保存修改",pinSaved:"PIN 已更新",adminPinFormat:"请输入有效的 4 位数字 PIN。",deleteConfirm:"确定删除 {name}？该理发师将从预约表格移除。",
+  saveStylist:"保存理发师",cancel:"取消",confirmAction:"确认操作",confirmProceed:"确认",leaveActionTitle:"修改休假状态",workActionTitle:"恢复上班状态",deleteActionTitle:"删除理发师",saved:"已保存",pinUsed:"这个 PIN 已经被使用，请换一个",nameUsed:"这个理发师名字已经存在",enterName:"请填写理发师姓名",pinFormat:"PIN 必须为 4 位数字",fixed:"固定管理员",moveUp:"上移",moveDown:"下移",dragToReorder:"拖动以调整顺序",active:"启用中",inactive:"已停用",edit:"编辑",disable:"停用",enable:"启用",delete:"删除",pinMeta:"PIN · ",fixedMeta:"管理员 PIN 由 Admin 修改",noPin:"尚未设置 PIN",walkIn:"Walk In（固定在名单最后）",setPin:"设置 PIN",changePin:"修改 PIN",generalPinTitle:"设置 General PIN",generalPinDesc:"General / Walk In 默认没有 PIN。Gary 或 Marcus 可在需要时设置共用 PIN。",generalPinLabel:"General PIN · 4 位数字",savePin:"保存 PIN",adminPinButton:"管理员 PIN",adminPinTitle:"修改管理员 PIN",adminPinDesc:"已设置的 PIN 会以遮罩显示。输入新的 4 位数字即可更改；保持原样或留空，则保留当前设置。",garyNewPin:"Gary 新 PIN",marcusNewPin:"Marcus 新 PIN",saveChanges:"保存修改",pinSaved:"PIN 已更新",adminPinFormat:"请输入有效的 4 位数字 PIN。",deleteConfirm:"确定删除 {name}？该理发师将从预约表格移除。",
   leaveConfirm:"确定将 {name} 设为休假吗？原有预约内容会保留。",workConfirm:"确定将 {name} 恢复为正常上班吗？",wrongPin:"PIN 不正确或已停用，请重试",footer:"PISCES HAIR STUDIO · 保留所有权利"
  },
  en:{
   loginTitle:"Enter your PIN",loginCopy:"Enter your PIN to access the appointment system",logout:"Log out",clear:"Clear",adminTag:"Administrator",
+  searchButton:"Search",searchTitle:"Search appointments",searchDesc:"Search all dates by customer name, phone, service, note or stylist.",searchPlaceholder:"Name, phone, service, note or stylist...",searchLoading:"Loading appointment records...",searchPrompt:"Enter a keyword to search all appointments.",searchNoResults:"No matching appointments found.",searchLoadError:"Could not load appointments. Check the database connection and try again.",searchMatches:"matching appointments",searchOpenHint:"Select a result to open its date and appointment.",searchClose:"Close",
   stylistManagerTitle:"Manage Stylist",stylistManagerDesc:"View all stylists and manage names and personal PINs.",stylistManagerNote:"Admin manages Gary and Marcus’ PINs. Gary and Marcus can manage PINs for other stylists and General / Walk In. All PINs must be unique.",addStylist:"＋ Add Stylist",close:"Close",
   eyebrow:"PISCES · DAILY OPERATIONS",pageTitle:"Appointment Schedule",pageSubtitle:"Manage daily appointments · Select a cell to enter an appointment",
   manageStylist:"Manage Stylist",today:"Today",previousDay:"Previous day",nextDay:"Next day",normal:"Available",leaveLegend:"On leave (tap a stylist name to toggle)",calendarAppointment:"Appointment",calendarLeave:"Stylist Leave",calendarToday:"Today",calendarClose:"Close",
@@ -507,6 +559,7 @@ const LANG = {
  },
  ms:{
   loginTitle:"Masukkan PIN",loginCopy:"Masukkan PIN untuk mengakses sistem janji temu",logout:"Log keluar",clear:"Kosongkan",adminTag:"Pentadbir",
+  searchButton:"Cari",searchTitle:"Cari Janji Temu",searchDesc:"Cari semua tarikh mengikut nama pelanggan, telefon, servis, nota atau jurugaya.",searchPlaceholder:"Nama, telefon, servis, nota atau jurugaya...",searchLoading:"Memuatkan rekod janji temu...",searchPrompt:"Masukkan kata kunci untuk mencari semua janji temu.",searchNoResults:"Tiada janji temu yang sepadan ditemui.",searchLoadError:"Tidak dapat memuatkan janji temu. Semak sambungan pangkalan data dan cuba lagi.",searchMatches:"janji temu sepadan",searchOpenHint:"Pilih hasil untuk membuka tarikh dan janji temu.",searchClose:"Tutup",
   stylistManagerTitle:"Urus Jurugaya",stylistManagerDesc:"Lihat semua jurugaya dan urus nama serta PIN peribadi.",stylistManagerNote:"PIN Gary dan Marcus diurus oleh Admin. Gary dan Marcus boleh mengurus PIN jurugaya lain serta General / Walk In. Semua PIN mestilah unik.",addStylist:"＋ Tambah Jurugaya",close:"Tutup",
   eyebrow:"PISCES · OPERASI HARIAN",pageTitle:"Jadual Janji Temu",pageSubtitle:"Urus janji temu harian · Pilih ruang untuk memasukkan janji temu",
   manageStylist:"Urus Jurugaya",today:"Hari Ini",previousDay:"Hari Sebelumnya",nextDay:"Hari Berikutnya",normal:"Beroperasi",leaveLegend:"Cuti (tekan nama jurugaya untuk menukar status)",calendarAppointment:"Janji Temu",calendarLeave:"Cuti Jurugaya",calendarToday:"Hari Ini",calendarClose:"Tutup",
@@ -520,6 +573,8 @@ let trn = LANG[languageCode];
 function applyLanguage(){
  const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value};
  set("loginTitle",trn.loginTitle);set("loginCopy",trn.loginCopy);
+ set("searchBtnLabel",trn.searchButton);set("appointmentSearchTitle",trn.searchTitle);set("appointmentSearchDesc",trn.searchDesc);set("appointmentSearchClose",trn.searchClose);
+ const searchInput=document.getElementById("appointmentSearchInput");if(searchInput){searchInput.placeholder=trn.searchPlaceholder;searchInput.setAttribute("aria-label",trn.searchTitle)}
  set("eyebrow",trn.eyebrow);set("pageTitle",trn.pageTitle);set("pageSubtitle",trn.pageSubtitle);
  set("editStaffBtn",trn.manageStylist);set("adminPinBtn",trn.adminPinButton);set("walkInPinTitle",trn.generalPinTitle);set("walkInPinDesc",trn.generalPinDesc);set("generalPinLabel",trn.generalPinLabel);set("saveGeneralPinBtn",trn.savePin);set("cancelGeneralPin",trn.cancel);set("adminPinTitle",trn.adminPinTitle);set("adminPinDesc",trn.adminPinDesc);set("garyPinLabel",trn.garyNewPin);set("marcusPinLabel",trn.marcusNewPin);set("saveAdminPinsBtn",trn.saveChanges);set("cancelAdminPins",trn.cancel);set("todayBtn",trn.today);set("prevDay",trn.previousDay);set("nextDay",trn.nextDay);set("logoutBtn",trn.logout);set("clearKey",trn.clear);
  set("stylistManagerTitle",trn.stylistManagerTitle);set("stylistManagerDesc",trn.stylistManagerDesc);set("stylistManagerNote",trn.stylistManagerNote);
@@ -1157,6 +1212,7 @@ function createRow(time,isLate){
   const tr=document.createElement("tr");if(isLate)tr.className="late-row";const timeCell=document.createElement("td");timeCell.textContent=time;tr.appendChild(timeCell);
   staffs.forEach(stylist=>{
     const td=document.createElement("td"),key=safe(time)+"_"+safe(stylist),onLeave=!!leaveStatusData[safe(stylist)];
+    td.dataset.appointmentKey=key;
     if(onLeave){td.textContent=appointments[key]||"";td.className="leave-cell";if(appointmentColors[key])td.style.color=appointmentColors[key]}
     else{
       td.className="appointment-cell";
@@ -1213,9 +1269,95 @@ function renderTable(direction="none"){
     viewport.addEventListener("animationend",()=>viewport.classList.remove("day-next","day-previous"),{once:true});
   }
 }
+let appointmentSearchLoadToken=0,appointmentSearchDataLoaded=false,appointmentSearchRecords=[];
+function normalizeSearchText(value){return String(value??"").normalize("NFKC").toLocaleLowerCase().replace(/\s+/g," ").trim()}
+function searchDateLabel(dateKey){
+ const date=new Date(dateKey+"T12:00:00"),locale=languageCode==="zh"?"zh-CN":languageCode==="ms"?"ms-MY":"en-GB";
+ return new Intl.DateTimeFormat(locale,{day:"numeric",month:"short",year:"numeric"}).format(date);
+}
+function stylistNameFromAppointmentKey(key){
+ const times=[...regularTimes,...lateTimes];
+ for(const time of times){
+  const prefix=safe(time)+"_";
+  if(!key.startsWith(prefix))continue;
+  const suffix=key.slice(prefix.length);
+  const known=[...new Set([...staffs,...pins.map(person=>person.name),...MANAGERS.map(person=>person.name),"Walk In"])];
+  return known.find(name=>safe(name)===suffix)||suffix.replace(/_/g," ");
+ }
+ return "";
+}
+function collectAppointmentSearchRecords(days){
+ const records=[],timeOrder=new Map([...regularTimes,...lateTimes].map((time,index)=>[time,index]));
+ Object.entries(days||{}).forEach(([date,dayRecord])=>{
+  const values=dayRecord?.appointments||{};
+  Object.entries(values).forEach(([key,value])=>{
+   const content=String(value??"").replace(/\u200B/g,"").trim();if(!content)return;
+   const time=[...regularTimes,...lateTimes].find(slot=>key.startsWith(safe(slot)+"_"))||"";
+   const stylist=stylistNameFromAppointmentKey(key)||"";
+   records.push({date,key,time,stylist,content,dayRecord});
+  });
+ });
+ records.sort((a,b)=>b.date.localeCompare(a.date)||(timeOrder.get(b.time)??-1)-(timeOrder.get(a.time)??-1)||a.stylist.localeCompare(b.stylist));
+ return records;
+}
+function renderAppointmentSearchResults(){
+ const input=document.getElementById("appointmentSearchInput"),status=document.getElementById("appointmentSearchStatus"),container=document.getElementById("appointmentSearchResults"),clear=document.getElementById("appointmentSearchClear");
+ if(!input||!status||!container)return;
+ const query=normalizeSearchText(input.value);clear?.classList.toggle("hidden",!input.value);
+ container.replaceChildren();
+ if(!appointmentSearchDataLoaded){status.textContent=trn.searchLoading;return}
+ if(!query){status.textContent=trn.searchPrompt;return}
+ const terms=query.split(" ").filter(Boolean),digitTerms=terms.map(term=>term.replace(/\D/g,""));
+ const matches=appointmentSearchRecords.filter(record=>{
+  const haystack=normalizeSearchText(record.content+" "+record.stylist);
+  const digits=record.content.replace(/\D/g,"");
+  return terms.every((term,index)=>haystack.includes(term)||(digitTerms[index].length>0&&digits.includes(digitTerms[index])));
+ });
+ status.textContent=`${matches.length} ${trn.searchMatches}. ${trn.searchOpenHint}`;
+ if(!matches.length){const empty=document.createElement("div");empty.className="search-empty";empty.textContent=trn.searchNoResults;container.appendChild(empty);return}
+ matches.forEach(record=>{
+  const button=document.createElement("button");button.type="button";button.className="search-result";
+  const meta=document.createElement("div");meta.className="search-result-meta";
+  const dateTime=document.createElement("span");dateTime.textContent=`${searchDateLabel(record.date)}${record.time?" · "+record.time:""}`;
+  const stylist=document.createElement("span");stylist.className="search-result-stylist";stylist.textContent=record.stylist||"—";
+  meta.append(dateTime,stylist);
+  const preview=document.createElement("div");preview.className="search-result-preview";preview.textContent=record.content;
+  button.append(meta,preview);button.addEventListener("click",()=>openSearchedAppointment(record));container.appendChild(button);
+ });
+}
+function openSearchedAppointment(record){
+ const raw=record.dayRecord||{};
+ previewDayData[record.date]={appointments:{...(raw.appointments||{})},appointmentColors:{...(raw.appointmentColors||{})},leaves:{...(raw.leaves||{})}};
+ currentDate=record.date;showLateHours=lateTimes.includes(record.time);updateDay();loadDay();closeOverlay("appointmentSearchOverlay");
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  const target=[...document.querySelectorAll("[data-appointment-key]")].find(element=>element.dataset.appointmentKey===record.key);
+  if(!target)return;
+  target.scrollIntoView({behavior:"smooth",block:"center",inline:"nearest"});target.classList.add("search-target");
+  setTimeout(()=>target.classList.remove("search-target"),2600);
+ }));
+}
+async function openAppointmentSearch(){
+ if(!currentUser)return;
+ const overlay=document.getElementById("appointmentSearchOverlay"),input=document.getElementById("appointmentSearchInput"),status=document.getElementById("appointmentSearchStatus"),container=document.getElementById("appointmentSearchResults"),token=++appointmentSearchLoadToken;
+ appointmentSearchDataLoaded=false;appointmentSearchRecords=[];input.value="";container.replaceChildren();status.textContent=trn.searchLoading;document.getElementById("appointmentSearchClear").classList.add("hidden");openOverlay("appointmentSearchOverlay");
+ requestAnimationFrame(()=>input.focus());
+ try{
+  if(!firebaseReady||!firebaseApi)throw new Error("Firebase is not ready");
+  const snapshot=await firebaseApi.get(firebaseApi.ref(firebaseDb,"piscesAppointment/days"));
+  if(token!==appointmentSearchLoadToken||!overlay.classList.contains("open"))return;
+  appointmentSearchRecords=collectAppointmentSearchRecords(snapshot.val()||{});appointmentSearchDataLoaded=true;renderAppointmentSearchResults();
+ }catch(error){
+  if(token!==appointmentSearchLoadToken||!overlay.classList.contains("open"))return;
+  console.error("Appointment search load error:",error);status.textContent=trn.searchLoadError;
+ }
+}
 function openOverlay(id){document.getElementById(id).classList.add("open")}
 function closeOverlay(id){document.getElementById(id).classList.remove("open")}
+document.getElementById("searchBtn").addEventListener("click",openAppointmentSearch);
+document.getElementById("appointmentSearchInput").addEventListener("input",renderAppointmentSearchResults);
+document.getElementById("appointmentSearchClear").addEventListener("click",()=>{const input=document.getElementById("appointmentSearchInput");input.value="";renderAppointmentSearchResults();input.focus()});
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>closeOverlay(b.dataset.close));
+document.getElementById("appointmentSearchOverlay").addEventListener("keydown",event=>{if(event.key==="Escape")closeOverlay("appointmentSearchOverlay")});
 document.querySelectorAll(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o){o.classList.remove("open");if(o.id==="adminPinOverlay"){document.getElementById("garyNewPinInput").value="";document.getElementById("marcusNewPinInput").value=""}if(o.id==="actionConfirmOverlay")pendingConfirmationAction=null}}));
 function stylistEntries(){
   const owners=pins.filter(p=>p.role==="owner");
