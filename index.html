@@ -302,15 +302,10 @@ td.search-target{background:#f2f5f8!important;box-shadow:inset 0 0 0 2px #8794a3
 @media(max-width:760px){
  .search-today-actions{display:flex;align-self:flex-end;align-items:center;gap:6px;order:2}
  .heading-actions{gap:6px}
- .search-input-wrap input{height:42px;font-size:12px}
+ .search-input-wrap input{height:42px;font-size:16px}
  .search-result{padding:10px}
 }
 /* Prevent iOS Safari from auto-zooming the search input */
-@supports (-webkit-touch-callout: none) {
-  #appointmentSearchInput:focus {
-    font-size: 16px !important;
-  }
-}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
